@@ -13,6 +13,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { EvaSfxService } from '../sfx/eva-sfx.service';
 
 /* ---- геометрия (единицы стены; 1 единица = 0.1cqw) ----------------------- */
 const VIEW_H = 520;
@@ -514,6 +515,7 @@ export class EvaConnectorsComponent {
 
   private readonly wrapRef = viewChild.required<ElementRef<HTMLDivElement>>('wrap');
   private readonly destroyRef = inject(DestroyRef);
+  private readonly sfx = inject(EvaSfxService);
   private sweepTimer: ReturnType<typeof setTimeout> | undefined;
   private lastKey: string | number | undefined;
   private prevSeated: ReadonlySet<string> | null = null;
@@ -574,6 +576,7 @@ export class EvaConnectorsComponent {
     const on = this.seatedSet().has(id);
     const next = on ? current.filter((x) => x !== id) : [...current, id];
     if (this.value() === null) this.internal.set(next);
+    this.sfx.play(on ? 'cut' : 'click');
     this.valueChange.emit(next);
   }
 

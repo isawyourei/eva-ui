@@ -32,6 +32,7 @@ import {
   topoZonePolygon,
   TopoResolvedSurface,
 } from './topo-map-model';
+import { EvaSfxService } from '../sfx/eva-sfx.service';
 
 /** Шаг квантования пульса выбранного маркера, мс. */
 const PULSE_STEP_MS = 140;
@@ -139,6 +140,7 @@ interface TopoScene {
 export class EvaTopoMapComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly sfx = inject(EvaSfxService);
   private readonly canvasRef = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
 
   /** Источник рельефа: сетка, матрица, функция или `'flat'`. */
@@ -330,6 +332,7 @@ export class EvaTopoMapComponent {
     const id = this.hitTest(e);
     if (id === null) return;
     const next = this.selectedMarkerId() === id ? null : id;
+    this.sfx.play(next ? 'select' : 'click');
     this.selectedMarkerId.set(next);
     this.selectMarker.emit(next);
   }

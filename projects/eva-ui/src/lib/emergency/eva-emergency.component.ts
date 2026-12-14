@@ -11,9 +11,11 @@ import {
   output,
   signal,
   viewChild,
+  untracked,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { EvaEmergencyHexComponent, HEX_H, HEX_W } from '../emergency-hex/eva-emergency-hex.component';
+import { EvaSfxService } from '../sfx/eva-sfx.service';
 
 /** Как заполняется стена: рассеянно (по умолчанию) или волной от края / центра. */
 export type EvaEmergencyFrom = 'scatter' | 'right' | 'left' | 'center';
@@ -212,6 +214,9 @@ export class EvaEmergencyComponent {
   readonly pulse = input<EvaEmergencyPulse>('strobe');
 
   private readonly documentRef = inject(DOCUMENT);
+  private readonly sfx = inject(EvaSfxService);
+  /** Играть сигнал тревоги при открытии (если звуки включены в `EvaSfxService`). */
+  readonly sound = input(true, { transform: booleanAttribute });
   private readonly ackBtn = viewChild<ElementRef<HTMLButtonElement>>('ack');
   private readonly dlg = viewChild<ElementRef<HTMLDivElement>>('dlg');
   protected readonly view = signal<{ w: number; h: number } | null>(null);
@@ -226,6 +231,9 @@ export class EvaEmergencyComponent {
   });
 
   constructor() {
+    effect(() => {
+      if (this.open() && this.sound()) untracked(() => this.sfx.play('alert'));
+    });
     // размер окна при показе, пересчёт при resize, таймер «стена заполнена» — всё очищается при закрытии
     effect((onCleanup) => {
       if (!this.open()) return;
@@ -274,6 +282,7 @@ export class EvaEmergencyComponent {
 
   /** ACKNOWLEDGE: сначала событие `acknowledge`, затем закрытие. */
   protected acknowledge(): void {
+    this.sfx.play('confirm');
     this.acknowledged.emit();
     this.openChange.emit(false);
   }

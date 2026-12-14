@@ -5,6 +5,7 @@ import {
   ElementRef,
   afterNextRender,
   computed,
+  signal,
   effect,
   inject,
   input,
@@ -12,7 +13,14 @@ import {
   viewChild,
 } from '@angular/core';
 import { EvaThemeService } from '../theme/eva-theme.service';
-import type { EvaTheme } from '../theme/eva-theme';
+import {
+  EVA_TOKEN_DEFAULTS,
+  equalEvaTokens,
+  observeEvaTokens,
+  readEvaTokens,
+  type EvaTokens,
+} from '../theme/eva-tokens';
+import { hexFieldSkinFor, type EvaHexFieldSkin } from './eva-hex-field-skin';
 
 /** Режим поля: спокойный кластер, зафиксированная пробоина или фронт, расходящийся от зерна. */
 export type EvaHexFieldMode = 'operation' | 'breach' | 'spread';
@@ -31,94 +39,6 @@ export interface EvaHexFieldAlarm {
   readonly line?: string;
   readonly word: string;
 }
-
-/** Цвета и толщины линий для canvas (canvas не читает CSS). Значения взяты из палитр React-кита. */
-interface HexFieldSkin {
-  readonly spreadBg: string;
-  readonly spreadWire: string;
-  readonly bg: readonly [string, string, string];
-  readonly wire: readonly [string, string, string, string];
-  readonly wireWidth: number;
-  readonly wireAlpha: number;
-  readonly operation: readonly [string, string, string];
-  readonly breach: readonly [string, string, string];
-  readonly bloomOperation: readonly [string, number];
-  readonly bloomBreach: readonly [string, number];
-  readonly rulerWidth: number;
-  readonly rulerAlpha: number;
-  readonly grille: readonly [number, number];
-}
-
-const ORIGINAL_SKIN: HexFieldSkin = {
-  spreadBg: '#050506',
-  spreadWire: 'rgba(132, 138, 150, 0.5)',
-  bg: ['#08051a', '#04080b', '#051408'],
-  wire: ['#2f3ac2', '#1f6192', '#1e8e62', '#2ac448'],
-  wireWidth: 1.05,
-  wireAlpha: 0.72,
-  operation: ['rgba(244, 102, 42, 0.94)', 'rgba(186, 58, 30, 0.72)', 'rgba(96, 28, 18, 0.44)'],
-  breach: ['rgba(242, 50, 44, 0.95)', 'rgba(164, 30, 26, 0.76)', 'rgba(76, 17, 17, 0.5)'],
-  bloomOperation: ['244, 108, 42', 0.22],
-  bloomBreach: ['235, 42, 34', 0.24],
-  rulerWidth: 1.5,
-  rulerAlpha: 0.92,
-  grille: [0.2, 0.1],
-};
-
-const MODERN_SKIN: HexFieldSkin = {
-  spreadBg: '#18181b',
-  spreadWire: 'rgba(161, 161, 170, 0.32)',
-  bg: ['#18181b', '#18181b', '#18181b'],
-  wire: ['#5a69c4', '#4b58a8', '#3f4a8f', '#353f7a'],
-  wireWidth: 1,
-  wireAlpha: 0.55,
-  operation: ['rgba(213, 180, 101, 0.96)', 'rgba(224, 54, 28, 0.78)', 'rgba(126, 31, 16, 0.55)'],
-  breach: ['rgba(224, 54, 28, 0.96)', 'rgba(150, 38, 19, 0.82)', 'rgba(84, 24, 12, 0.7)'],
-  bloomOperation: ['213, 180, 101', 0.08],
-  bloomBreach: ['224, 54, 28', 0.12],
-  rulerWidth: 1,
-  rulerAlpha: 0.9,
-  grille: [0, 0],
-};
-
-const MONO_SKIN: HexFieldSkin = {
-  spreadBg: '#171717',
-  spreadWire: 'rgba(150, 150, 150, 0.4)',
-  bg: ['#171717', '#171717', '#171717'],
-  wire: ['#6a6a6a', '#5c5c5c', '#505050', '#464646'],
-  wireWidth: 1,
-  wireAlpha: 0.7,
-  operation: ['rgba(240, 240, 240, 0.96)', 'rgba(150, 150, 150, 0.78)', 'rgba(78, 78, 78, 0.6)'],
-  breach: ['rgba(255, 255, 255, 0.98)', 'rgba(170, 170, 170, 0.84)', 'rgba(88, 88, 88, 0.7)'],
-  bloomOperation: ['255, 255, 255', 0.05],
-  bloomBreach: ['255, 255, 255', 0.08],
-  rulerWidth: 1,
-  rulerAlpha: 0.9,
-  grille: [0, 0],
-};
-
-/**
- * Тема crimson (фирменная палитра REI) в React-ките не описана: используем оригинальную
- * геометрию и малиновые тона для заливок и свечения.
- */
-const CRIMSON_SKIN: HexFieldSkin = {
-  ...ORIGINAL_SKIN,
-  spreadBg: '#0d0d12',
-  spreadWire: 'rgba(225, 29, 72, 0.28)',
-  bg: ['#1a0610', '#0d0508', '#0d0d12'],
-  wire: ['#e11d48', '#be123c', '#9f1239', '#7f1d1d'],
-  operation: ['rgba(244, 63, 94, 0.95)', 'rgba(190, 18, 60, 0.74)', 'rgba(88, 14, 34, 0.46)'],
-  breach: ['rgba(244, 63, 94, 0.95)', 'rgba(190, 18, 60, 0.76)', 'rgba(88, 14, 34, 0.5)'],
-  bloomOperation: ['244, 63, 94', 0.2],
-  bloomBreach: ['225, 29, 72', 0.22],
-};
-
-const SKINS: Record<EvaTheme, HexFieldSkin> = {
-  crimson: CRIMSON_SKIN,
-  original: ORIGINAL_SKIN,
-  modern: MODERN_SKIN,
-  mono: MONO_SKIN,
-};
 
 /** Сглаженный шум по хешированной решётке (для неровного края фронта). */
 const hash2 = (x: number, y: number): number => {
@@ -334,7 +254,11 @@ export class EvaHexFieldComponent {
   );
 
   private readonly themeService = inject(EvaThemeService);
-  private readonly skin = computed<HexFieldSkin>(() => SKINS[this.themeService.theme()]);
+  /** Токены `--eu-*` хоста; обновляются при старте и при смене темы или значений. */
+  private readonly tokens = signal<EvaTokens>(EVA_TOKEN_DEFAULTS, { equal: equalEvaTokens });
+  private readonly skin = computed<EvaHexFieldSkin>(() =>
+    hexFieldSkinFor(this.themeService.theme(), this.tokens()),
+  );
 
   private readonly wrapRef = viewChild.required<ElementRef<HTMLDivElement>>('wrap');
   private readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
@@ -410,6 +334,9 @@ export class EvaHexFieldComponent {
     this.reducedMotion =
       typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    this.tokens.set(readEvaTokens(wrap));
+    const unobserveTokens = observeEvaTokens(wrap, () => this.tokens.set(readEvaTokens(wrap)));
+
     this.measure(wrap, canvas);
 
     let io: IntersectionObserver | null = null;
@@ -454,6 +381,7 @@ export class EvaHexFieldComponent {
     destroyRef.onDestroy(() => {
       this.stopLoop();
       document.removeEventListener('visibilitychange', onVisibility);
+      unobserveTokens();
       io?.disconnect();
       ro?.disconnect();
       this.canvasEl = null;
@@ -701,7 +629,7 @@ export class EvaHexFieldComponent {
     h: number,
     age: number,
     reach01: number,
-    skin: HexFieldSkin,
+    skin: EvaHexFieldSkin,
   ): void {
     ctx.fillStyle = skin.spreadBg;
     ctx.fillRect(0, 0, w, h);

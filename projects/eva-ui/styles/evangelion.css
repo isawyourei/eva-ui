@@ -13,8 +13,8 @@ body:has(.eva-root) > div[aria-hidden="true"] {
 }
 
 body:has(.eva-root) ::selection {
-  background-color: #f08724;
-  color: #060405;
+  background-color: var(--eu-accent);
+  color: var(--eu-bg);
   text-shadow: none;
 }
 
@@ -311,7 +311,7 @@ body:has(.eva-root) ::selection {
 }
 .eu-chamber-card {
   padding: 18px;
-  border: 2.5px solid #f08724;
+  border: 2.5px solid var(--eu-accent);
   background: #5ee993;
   color: #060a08;
   display: flex;

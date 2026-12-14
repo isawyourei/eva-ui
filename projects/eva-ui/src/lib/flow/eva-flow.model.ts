@@ -95,6 +95,13 @@ export interface EvaFlowGraph {
   readonly links: readonly EvaFlowLink[];
 }
 
+/** Позиция узла в координатах графа; отдаётся в `nodesChange` после перетаскивания. */
+export interface EvaFlowNodePosition {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+}
+
 /** Геометрия (одинакова во всех темах). */
 export const EVA_FLOW_GEOMETRY = {
   md: { pitch: 16, gap: 3, gutter: 34, cell: 70 },

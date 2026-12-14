@@ -4,12 +4,14 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
   input,
   signal,
   viewChild,
 } from '@angular/core';
+import type { EvaSyncModel } from '../sync/eva-sync-model';
 import {
   EVA_SYNC_EMPTY_FRAME,
   type EvaSyncChannel,
@@ -124,6 +126,8 @@ export class EvaOffsetStripsComponent {
   readonly channels = input<readonly EvaSyncChannel[]>([]);
   /** Текущий кадр данных: смещения, состояния и история по id. */
   readonly frame = input<EvaSyncFrame>(EVA_SYNC_EMPTY_FRAME);
+  /** Модель синхронизации: если задана, кадр берётся из неё, а `frame` игнорируется; часть сама подключается к видимости. */
+  readonly model = input<EvaSyncModel | null>(null);
   /** Предел, градусы: за ним канал вне фазы. */
   readonly threshold = input<number>(30);
   /** Шкала смещения от -range до +range, градусы. */
@@ -149,6 +153,9 @@ export class EvaOffsetStripsComponent {
   /** Доступное имя; по умолчанию собирается из подписи, каналов и предела. */
   readonly ariaLabel = input<string>('');
 
+  /** Кадр: из модели, если она задана, иначе из input `frame`. */
+  protected readonly currentFrame = computed<EvaSyncFrame>(() => this.model()?.frame() ?? this.frame());
+
   protected readonly SH = SH;
   protected readonly strip0 = STRIP0;
   protected readonly stripMid = SH / 2;
@@ -160,6 +167,13 @@ export class EvaOffsetStripsComponent {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    const host = inject<ElementRef<HTMLElement>>(ElementRef);
+    /* подключение к модели: цикл работает, пока часть на экране */
+    effect((onCleanup) => {
+      const m = this.model();
+      if (!m) return;
+      onCleanup(m.observe(host.nativeElement));
+    });
     afterNextRender(() => {
       if (typeof ResizeObserver === 'undefined') return;
       const el = this.svg().nativeElement;
@@ -191,7 +205,7 @@ export class EvaOffsetStripsComponent {
 
   /** Худшее состояние канала: общее для всей части (`data-state`). */
   protected readonly state = computed<EvaSyncState>(() =>
-    evaWorstState(this.channels().map((c) => this.frame().states[c.id] ?? 'lock')),
+    evaWorstState(this.channels().map((c) => this.currentFrame().states[c.id] ?? 'lock')),
   );
 
   protected readonly label = computed<string>(() => {
@@ -201,7 +215,7 @@ export class EvaOffsetStripsComponent {
 
   /** Пути истории по каналам: разрыв, если скачок больше 180°. */
   protected readonly histPaths = computed<string[]>(() => {
-    const f = this.frame();
+    const f = this.currentFrame();
     const { TX0, TX1 } = this.layout();
     const range = this.range();
     return this.channels().map((c, k) => {
@@ -267,12 +281,12 @@ export class EvaOffsetStripsComponent {
 
   /** Состояние канала по id; по умолчанию «в фазе». */
   protected stateOf(id: string): EvaSyncState {
-    return this.frame().states[id] ?? 'lock';
+    return this.currentFrame().states[id] ?? 'lock';
   }
 
   /** Текст значения канала: смещение со знаком и градусом, пусто без данных. */
   protected valueText(id: string): string {
-    const off = this.frame().offsets[id];
+    const off = this.currentFrame().offsets[id];
     return off === undefined ? '' : `${evaSigned(off)}°`;
   }
 

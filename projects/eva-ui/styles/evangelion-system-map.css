@@ -12,9 +12,9 @@
    1 · ORIGINAL
    ============================================================================ */
 .eu-sysmap {
-  --sm-frame: #f08724;
-  --sm-ink: #060405;
-  --sm-ok: #5ee39b;
+  --sm-frame: var(--eu-accent);
+  --sm-ink: var(--eu-bg);
+  --sm-ok: var(--eu-mint);
   --sm-ok-ink: #04140a;
   --sm-warn: #f2b01e;
   --sm-warn-ink: #1d1200;
@@ -25,8 +25,8 @@
   --sm-idle-ink: #0a1a33;
   --sm-off: #140b09;
   --sm-off-line: #6b3a14;
-  --sm-off-ink: rgba(244, 232, 220, 0.42);
-  --sm-select: #f4e8dc;
+  --sm-off-ink: color-mix(in srgb, var(--eu-ink) 42%, transparent);
+  --sm-select: var(--eu-ink);
 
   position: relative;
   width: 100%;
@@ -51,7 +51,7 @@
 /* ---- group frames ------------------------------------------------------- */
 .eu-sm-group-frame {
   fill: none;
-  stroke: rgba(240, 135, 36, 0.32);
+  stroke: color-mix(in srgb, var(--eu-accent) 32%, transparent);
   stroke-width: 1;
   stroke-dasharray: 5 4;
 }

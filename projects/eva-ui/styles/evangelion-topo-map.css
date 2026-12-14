@@ -8,13 +8,13 @@
 
 .eu-tm {
   --tm-bg: #040605;
-  --tm-border: var(--eu-border, rgba(240, 135, 36, 0.5));
-  --tm-border-soft: var(--eu-border-soft, rgba(240, 135, 36, 0.24));
-  --tm-accent: var(--eu-accent, #f08724);
-  --tm-ink: var(--eu-ink, #f4e8dc);
-  --tm-muted: var(--eu-muted, rgba(244, 232, 220, 0.64));
+  --tm-border: var(--eu-border, color-mix(in srgb, var(--eu-accent) 50%, transparent));
+  --tm-border-soft: var(--eu-border-soft, color-mix(in srgb, var(--eu-accent) 24%, transparent));
+  --tm-accent: var(--eu-accent);
+  --tm-ink: var(--eu-ink);
+  --tm-muted: var(--eu-muted, color-mix(in srgb, var(--eu-ink) 64%, transparent));
   --tm-mint: var(--eu-mint, #4ff588);
-  --tm-blue: var(--eu-blue, #4c96ff);
+  --tm-blue: var(--eu-blue);
   --tm-yellow: #f5c82e;
   --tm-red: var(--eu-alert, #f02e22);
   position: relative;
@@ -43,7 +43,7 @@
   justify-content: space-between;
   gap: 10px 16px;
   padding: 10px 14px;
-  background: var(--eu-surface-2, #12090a);
+  background: var(--eu-surface-2);
   border-bottom: 1.5px solid var(--tm-border);
 }
 
@@ -147,7 +147,7 @@
 @media (hover: hover) and (pointer: fine) {
   .eu-tm-fs-btn:hover {
     color: var(--tm-ink);
-    background: rgba(240, 135, 36, 0.14);
+    background: color-mix(in srgb, var(--eu-accent) 14%, transparent);
     border-color: var(--tm-accent);
   }
   .eu-tm-floating-views .eu-tm-fs-btn:hover {
@@ -217,13 +217,13 @@
 
 .eu-tm-view-btn[aria-pressed="true"] {
   background: var(--tm-accent);
-  color: var(--eu-accent-ink, #060405);
+  color: var(--eu-accent-ink, var(--eu-bg));
 }
 
 @media (hover: hover) and (pointer: fine) {
   .eu-tm-view-btn:not([aria-pressed="true"]):hover {
     color: var(--tm-ink);
-    background: rgba(240, 135, 36, 0.14);
+    background: color-mix(in srgb, var(--eu-accent) 14%, transparent);
   }
 }
 
@@ -465,7 +465,7 @@
   letter-spacing: 0.08em;
   padding: 2px 5px;
   background: var(--tm-red);
-  color: #060405;
+  color: var(--eu-bg);
 }
 .eu-tm-callout[data-tone="blue"] .eu-tm-callout-tag { background: var(--tm-blue); }
 .eu-tm-callout[data-tone="yellow"] .eu-tm-callout-tag { background: var(--tm-yellow); }
@@ -588,7 +588,7 @@
 .eu-tm-foot {
   padding: 7px 14px;
   border-top: 1px solid var(--tm-border-soft);
-  background: var(--eu-surface-2, #12090a);
+  background: var(--eu-surface-2);
   font: 400 10.5px/1.3 var(--eva-mono), monospace;
   letter-spacing: 0.06em;
   color: var(--tm-muted);
@@ -601,7 +601,7 @@
   --tm-bg: #121215;
   --tm-border: rgba(255, 255, 255, 0.14);
   --tm-border-soft: rgba(255, 255, 255, 0.08);
-  --tm-accent: #d5b465;
+  --tm-accent: var(--eu-warn, #d5b465);
   --tm-ink: #f4f4f5;
   --tm-muted: rgba(244, 244, 245, 0.56);
   --tm-mint: #98a6f0;

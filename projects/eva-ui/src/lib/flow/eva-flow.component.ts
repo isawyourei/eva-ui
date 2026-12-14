@@ -21,6 +21,8 @@ import {
   type EvaFlowCellState,
   type EvaFlowGraph,
   type EvaFlowListingNode,
+  type EvaFlowNodePosition,
+  type EvaFlowNodeSpec,
   type EvaFlowStackNode,
   evaFlowLinkTravel,
   evaFlowListing,
@@ -32,6 +34,43 @@ interface EvaFlowPoint {
   readonly x: number;
   readonly y: number;
 }
+
+/**
+ * Точка связи: узел-владелец и смещение от его угла в координатах графа. Смещение не зависит от
+ * позиции узла, поэтому при перетаскивании линии пересчитываются без повторного измерения DOM.
+ */
+interface EvaFlowAnchor {
+  readonly nodeId: string;
+  readonly dx: number;
+  readonly dy: number;
+}
+
+/**
+ * Жест указателя. `nodeId === null` — панорама фона (активна сразу, `originX/Y` — сдвиг вида).
+ * Иначе — перетаскивание узла: `originX/Y` — его позиция в начале жеста, `active` — порог пройден.
+ */
+interface EvaFlowGesture {
+  readonly pointerId: number;
+  readonly startX: number;
+  readonly startY: number;
+  readonly nodeId: string | null;
+  readonly originX: number;
+  readonly originY: number;
+  active: boolean;
+}
+
+/** Порог начала перетаскивания узла, экранные px: меньший сдвиг остаётся кликом. */
+const DRAG_THRESHOLD = 4;
+/** Шаг стрелок для перемещения узла с клавиатуры, единицы графа; Shift — крупный шаг. */
+const KEY_STEP = 10;
+const KEY_STEP_LARGE = 50;
+/** Направления стрелок для перемещения узла: [dx, dy] в единицах шага. */
+const NODE_KEY_DIRS: Readonly<Record<string, readonly [number, number]>> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
 
 /** Готовая к выводу линия: пути, состояние и пакет. */
 interface EvaFlowEdgeView {
@@ -63,11 +102,16 @@ const NARROW_QUERY = '(max-width: 600px)';
  * Линии красные и толстые, когда ячейки на их концах пробиты. Клик по ячейке переключает её состояние
  * (при `interactive`). Перетаскивание фона — панорама, Ctrl + колесо — масштаб.
  *
+ * Узлы перетаскиваются мышью или пальцем (при `interactive`): порог 4 px отделяет drag от клика,
+ * линии следуют за узлом, позиции хранятся локально поверх `graph`. По окончании перетаскивания
+ * отдаётся `nodesChange`. Клавиатура: узел фокусируется, стрелки двигают его на шаг, Shift — крупный шаг.
+ * `resetNodePositions()` возвращает узлы в позиции из `graph`.
+ *
  * Точки связи измеряются по DOM (как точки React Flow): каждая ячейка и порт несёт невидимый handle.
- * Узлы не перетаскиваются мышью: позиции задаются в `graph`.
+ * Смещения точек считаются от узла, поэтому перетаскивание не требует повторного измерения.
  *
  * ```html
- * <eva-flow [graph]="graph" [breached]="intrusion.breached()" [height]="360" />
+ * <eva-flow [graph]="graph" [breached]="intrusion.breached()" [height]="360" (nodesChange)="save($event)" />
  * ```
  */
 @Component({
@@ -80,9 +124,9 @@ const NARROW_QUERY = '(max-width: 600px)';
         style="position: relative; width: 100%; height: 100%; overflow: hidden; touch-action: none"
         (pointerdown)="onPointerDown($event)"
         (pointermove)="onPointerMove($event)"
-        (pointerup)="onPointerEnd()"
-        (pointercancel)="onPointerEnd()"
-        (pointerleave)="onPointerEnd()"
+        (pointerup)="onPointerEnd($event)"
+        (pointercancel)="onPointerEnd($event)"
+        (pointerleave)="onPointerEnd($event)"
         (wheel)="onWheel($event)"
       >
         <div
@@ -140,12 +184,18 @@ const NARROW_QUERY = '(max-width: 600px)';
           @for (n of graph().nodes; track n.id) {
             @if (asStack(n); as s) {
               @let g = geom(s);
+              @let xy = pos(s);
               <div
                 class="react-flow__node react-flow__node-evaStack"
                 style="position: absolute; transform-origin: 0 0"
                 [attr.data-node-id]="s.id"
-                [style.left.px]="s.position.x"
-                [style.top.px]="s.position.y"
+                [attr.role]="draggable() ? 'group' : null"
+                [attr.tabindex]="draggable() ? 0 : null"
+                [attr.aria-label]="draggable() ? (s.name ?? s.id) : null"
+                [style.cursor]="draggable() ? (draggingId() === s.id ? 'grabbing' : 'grab') : null"
+                [style.left.px]="xy.x"
+                [style.top.px]="xy.y"
+                (keydown)="onNodeKey($event, s.id)"
               >
                 <div
                   class="eu-flow-stack"
@@ -230,12 +280,18 @@ const NARROW_QUERY = '(max-width: 600px)';
               </div>
             } @else if (asListing(n); as l) {
               @let count = listingCount(l);
+              @let xy = pos(l);
               <div
                 class="react-flow__node react-flow__node-evaListing"
                 style="position: absolute; transform-origin: 0 0"
                 [attr.data-node-id]="l.id"
-                [style.left.px]="l.position.x"
-                [style.top.px]="l.position.y"
+                [attr.role]="draggable() ? 'group' : null"
+                [attr.tabindex]="draggable() ? 0 : null"
+                [attr.aria-label]="draggable() ? (l.title ?? l.id) : null"
+                [style.cursor]="draggable() ? (draggingId() === l.id ? 'grabbing' : 'grab') : null"
+                [style.left.px]="xy.x"
+                [style.top.px]="xy.y"
+                (keydown)="onNodeKey($event, l.id)"
               >
                 <div
                   class="eu-flow-listing"
@@ -340,6 +396,16 @@ export class EvaFlowComponent {
   readonly height = input<number | string>(560);
   /** На экранах 600 px и уже первый вид показывает только левый стек, если узлов не меньше трёх. */
   readonly phoneFit = input<boolean>(true);
+  /**
+   * Можно ли перетаскивать узлы (как `nodesDraggable` в React Flow). Действует только при `interactive`.
+   * Если выключено, жест на узле двигает вид, как и жест на фоне.
+   */
+  readonly nodesDraggable = input<boolean>(true);
+  /**
+   * Позиции всех узлов в координатах графа: после перетаскивания, стрелками с клавиатуры
+   * и после `resetNodePositions()`.
+   */
+  readonly nodesChange = output<EvaFlowNodePosition[]>();
 
   /** Высота строки листинга, px. */
   protected readonly lineHeight = EVA_FLOW_LISTING_LINE;
@@ -364,8 +430,22 @@ export class EvaFlowComponent {
       this.graph().nodes.some((n) => n.type === 'stack' && n.cells.some((c) => c.state === 'breach')),
   );
 
-  /** Точки связи в координатах графа, ключ `cellId:l|r`. */
-  private readonly anchors = signal<ReadonlyMap<string, EvaFlowPoint>>(new Map());
+  /** Локальные переопределения позиций узлов (по id) поверх `graph`. Сбрасываются новым графом. */
+  private readonly overrides = signal<ReadonlyMap<string, EvaFlowPoint>>(new Map());
+  /** Текущие позиции всех узлов: переопределение или позиция из `graph`. */
+  protected readonly placed = computed<ReadonlyMap<string, EvaFlowPoint>>(() => {
+    const ov = this.overrides();
+    const out = new Map<string, EvaFlowPoint>();
+    for (const n of this.graph().nodes) out.set(n.id, ov.get(n.id) ?? n.position);
+    return out;
+  });
+  /** Узел перетаскивается мышью или пальцем (нужно для курсора). */
+  protected readonly draggingId = signal<string | null>(null);
+  /** Перетаскивание узлов разрешено: нужны `interactive` и `nodesDraggable`. */
+  protected readonly draggable = computed(() => this.interactive() && this.nodesDraggable());
+
+  /** Точки связи: узел-владелец и смещение от его угла, ключ `cellId:l|r`. */
+  private readonly anchors = signal<ReadonlyMap<string, EvaFlowAnchor>>(new Map());
   protected readonly view = signal<EvaFlowView>({ x: 0, y: 0, zoom: 1 });
   protected readonly transform = computed(() => {
     const v = this.view();
@@ -384,14 +464,15 @@ export class EvaFlowComponent {
 
   protected readonly edgeViews = computed<EvaFlowEdgeView[]>(() => {
     const pts = this.anchors();
+    const at = this.placed();
     const set = this.breachedSet();
     const mode = this.edgeBreach();
     const out: EvaFlowEdgeView[] = [];
     for (const l of this.graph().links) {
       const sc = evaFlowSplitRef(l.from)[1];
       const tc = evaFlowSplitRef(l.to)[1];
-      const a = pts.get(`${sc}:${l.fromSide === 'left' ? 'l' : 'r'}`);
-      const b = pts.get(`${tc}:${l.toSide === 'right' ? 'r' : 'l'}`);
+      const a = this.resolveAnchor(pts, at, `${sc}:${l.fromSide === 'left' ? 'l' : 'r'}`);
+      const b = this.resolveAnchor(pts, at, `${tc}:${l.toSide === 'right' ? 'r' : 'l'}`);
       if (!a || !b) continue;
       const hitA = set.has(sc);
       const hitB = set.has(tc);
@@ -425,14 +506,16 @@ export class EvaFlowComponent {
     return out;
   });
 
-  private panStart: { x: number; y: number; vx: number; vy: number } | null = null;
+  private gesture: EvaFlowGesture | null = null;
   private readonly injector = inject(Injector);
 
   constructor() {
-    // новый граф: заново измерить связи и подогнать вид после рендера
+    // новый граф: сбросить локальные позиции, заново измерить связи и подогнать вид после рендера
     effect(() => {
       this.graph();
       untracked(() => {
+        this.overrides.set(new Map());
+        this.draggingId.set(null);
         afterNextRender(
           () => {
             this.measure();
@@ -529,25 +612,123 @@ export class EvaFlowComponent {
     this.toggle(id);
   }
 
-  /** Начало панорамы: левая кнопка мыши на фоне. */
+  /** Текущая позиция узла в координатах графа (с учётом перетаскивания). */
+  protected pos(n: EvaFlowNodeSpec): EvaFlowPoint {
+    return this.placed().get(n.id) ?? n.position;
+  }
+
+  /**
+   * Начало жеста левой кнопкой или касанием. На узле (если `draggable`) — перетаскивание узла,
+   * иначе — панорама фона. Панорама активна сразу, узел — только после порога.
+   */
   protected onPointerDown(e: PointerEvent): void {
     if (!this.interactive() || e.button !== 0) return;
+    const owner = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-node-id]') : null;
+    const nodeId = owner?.getAttribute('data-node-id') ?? null;
+    const at = nodeId === null ? undefined : this.placed().get(nodeId);
+    if (nodeId !== null && at && this.draggable()) {
+      this.gesture = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        nodeId,
+        originX: at.x,
+        originY: at.y,
+        active: false,
+      };
+      return;
+    }
     const v = this.view();
-    this.panStart = { x: e.clientX, y: e.clientY, vx: v.x, vy: v.y };
+    this.gesture = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      nodeId: null,
+      originX: v.x,
+      originY: v.y,
+      active: true,
+    };
   }
 
-  /** Сдвиг вида за указателем. */
+  /**
+   * Движение указателя: панорама сдвигает вид; перетаскивание узла начинается после порога
+   * `DRAG_THRESHOLD`, захватывает указатель и переносит узел на дельту, делённую на масштаб.
+   */
   protected onPointerMove(e: PointerEvent): void {
-    const p = this.panStart;
-    if (!p) return;
-    const dx = e.clientX - p.x;
-    const dy = e.clientY - p.y;
-    this.view.update((v) => ({ ...v, x: p.vx + dx, y: p.vy + dy }));
+    const g = this.gesture;
+    if (!g || g.pointerId !== e.pointerId) return;
+    const dx = e.clientX - g.startX;
+    const dy = e.clientY - g.startY;
+    if (g.nodeId === null) {
+      this.view.update((v) => ({ ...v, x: g.originX + dx, y: g.originY + dy }));
+      return;
+    }
+    if (!g.active) {
+      if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+      g.active = true;
+      this.hostRef().nativeElement.setPointerCapture?.(e.pointerId);
+      this.draggingId.set(g.nodeId);
+    }
+    const zoom = this.view().zoom;
+    const x = g.originX + dx / zoom;
+    const y = g.originY + dy / zoom;
+    const nodeId = g.nodeId;
+    this.overrides.update((m) => new Map(m).set(nodeId, { x, y }));
   }
 
-  /** Конец панорамы. */
-  protected onPointerEnd(): void {
-    this.panStart = null;
+  /**
+   * Конец жеста (отпускание, отмена, уход указателя). Если узел был перетащен, отдаёт `nodesChange`.
+   */
+  protected onPointerEnd(e: PointerEvent): void {
+    const g = this.gesture;
+    if (!g || g.pointerId !== e.pointerId) return;
+    this.gesture = null;
+    if (g.nodeId === null || !g.active) return;
+    const host = this.hostRef().nativeElement;
+    if (host.hasPointerCapture?.(e.pointerId)) host.releasePointerCapture(e.pointerId);
+    this.draggingId.set(null);
+    this.emitPositions();
+  }
+
+  /**
+   * Клавиатура на узле: стрелки двигают его на шаг `KEY_STEP`, Shift — на `KEY_STEP_LARGE`.
+   * Отключено вместе с перетаскиванием; узел остаётся фокусируемым.
+   */
+  protected onNodeKey(e: KeyboardEvent, id: string): void {
+    if (!this.draggable()) return;
+    const dir = NODE_KEY_DIRS[e.key];
+    const at = this.placed().get(id);
+    if (!dir || !at) return;
+    e.preventDefault();
+    const step = e.shiftKey ? KEY_STEP_LARGE : KEY_STEP;
+    const next = { x: at.x + dir[0] * step, y: at.y + dir[1] * step };
+    this.overrides.update((m) => new Map(m).set(id, next));
+    this.emitPositions();
+  }
+
+  /**
+   * Вернуть все узлы в позиции из `graph`: локальные перетаскивания сбрасываются.
+   * Отдаёт `nodesChange` с итоговыми позициями.
+   */
+  resetNodePositions(): void {
+    this.overrides.set(new Map());
+    this.emitPositions();
+  }
+
+  /** Отдать текущие позиции всех узлов в порядке `graph`. */
+  private emitPositions(): void {
+    this.nodesChange.emit([...this.placed()].map(([id, p]) => ({ id, x: p.x, y: p.y })));
+  }
+
+  /** Точка связи в координатах графа: текущая позиция владельца плюс смещение. */
+  private resolveAnchor(
+    anchors: ReadonlyMap<string, EvaFlowAnchor>,
+    at: ReadonlyMap<string, EvaFlowPoint>,
+    key: string,
+  ): EvaFlowPoint | null {
+    const a = anchors.get(key);
+    const p = a ? at.get(a.nodeId) : undefined;
+    return a && p ? { x: p.x + a.dx, y: p.y + a.dy } : null;
   }
 
   /** Ctrl/Cmd + колесо — масштаб вокруг курсора; обычное колесо прокручивает страницу. */
@@ -581,7 +762,7 @@ export class EvaFlowComponent {
       if (first) nodes = [first];
     }
     const ids = new Set(nodes.map((n) => n.id));
-    const pos = new Map(this.graph().nodes.map((n) => [n.id, n.position] as const));
+    const pos = this.placed();
 
     let minX = Infinity;
     let minY = Infinity;
@@ -637,20 +818,19 @@ export class EvaFlowComponent {
    */
   private measure(): void {
     const viewport = this.viewportRef().nativeElement;
-    const byId = new Map(this.graph().nodes.map((n) => [n.id, n] as const));
-    const next = new Map<string, EvaFlowPoint>();
+    const byId = new Set(this.graph().nodes.map((n) => n.id));
+    const next = new Map<string, EvaFlowAnchor>();
     viewport.querySelectorAll<HTMLElement>('[data-handle]').forEach((h) => {
       const key = h.getAttribute('data-handle') ?? '';
       const owner = h.closest<HTMLElement>('[data-node-id]');
-      if (!owner) return;
-      const spec = byId.get(owner.getAttribute('data-node-id') ?? '');
-      if (!spec) return;
+      const nodeId = owner?.getAttribute('data-node-id') ?? '';
+      if (!owner || !byId.has(nodeId)) return;
       const nodeRect = owner.getBoundingClientRect();
       const scale = owner.offsetWidth ? nodeRect.width / owner.offsetWidth : 1;
       const r = h.getBoundingClientRect();
-      const cx = (r.left + r.width / 2 - nodeRect.left) / (scale || 1);
-      const cy = (r.top + r.height / 2 - nodeRect.top) / (scale || 1);
-      next.set(key, { x: spec.position.x + cx, y: spec.position.y + cy });
+      const dx = (r.left + r.width / 2 - nodeRect.left) / (scale || 1);
+      const dy = (r.top + r.height / 2 - nodeRect.top) / (scale || 1);
+      next.set(key, { nodeId, dx, dy });
     });
     this.anchors.set(next);
   }

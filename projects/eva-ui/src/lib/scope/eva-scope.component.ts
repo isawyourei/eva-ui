@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input } from '@angular/core';
 import {
   EVA_SYNC_EMPTY_FRAME,
   type EvaSyncChannel,
@@ -9,6 +9,7 @@ import {
   evaVnoise,
   evaWorstState,
 } from '../sync/eva-sync.model';
+import type { EvaSyncModel } from '../sync/eva-sync-model';
 
 /* геометрия, единицы viewBox */
 /** Ширина viewBox осциллографа. */
@@ -132,6 +133,8 @@ export class EvaScopeComponent {
   readonly channels = input<readonly EvaSyncChannel[]>([]);
   /** Текущий кадр данных: смещения, состояния, потеря, время. */
   readonly frame = input<EvaSyncFrame>(EVA_SYNC_EMPTY_FRAME);
+  /** Модель синхронизации: если задана, кадр берётся из неё, а `frame` игнорируется; часть сама подключается к видимости. */
+  readonly model = input<EvaSyncModel | null>(null);
   /** Опорная частота, Гц. */
   readonly frequency = input<number>(1);
   /** Подпись в левом верхнем углу; `null` или пусто — скрыть. */
@@ -153,6 +156,20 @@ export class EvaScopeComponent {
   /** Доступное имя; по умолчанию собирается из подписи и числа каналов. */
   readonly ariaLabel = input<string>('');
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  constructor() {
+    /* подключение к модели: цикл работает, пока часть на экране */
+    effect((onCleanup) => {
+      const m = this.model();
+      if (!m) return;
+      onCleanup(m.observe(this.host.nativeElement));
+    });
+  }
+
+  /** Кадр: из модели, если она задана, иначе из input `frame`. */
+  protected readonly currentFrame = computed<EvaSyncFrame>(() => this.model()?.frame() ?? this.frame());
+
   protected readonly viewBox = `0 0 ${SCOPE_W} ${SCOPE_H}`;
   protected readonly sx0 = SX0;
   protected readonly sx1 = SX1;
@@ -166,12 +183,12 @@ export class EvaScopeComponent {
 
   /** Худшее состояние канала: общее для всей части (`data-state`). */
   protected readonly state = computed<EvaSyncState>(() =>
-    evaWorstState(this.channels().map((c) => this.frame().states[c.id] ?? 'lock')),
+    evaWorstState(this.channels().map((c) => this.currentFrame().states[c.id] ?? 'lock')),
   );
 
   /** Пути трасс: канал сдвинут на смещение, при потере добавляется запутывание, при нешумном режиме — джиттер. */
   protected readonly tracePaths = computed<string[]>(() => {
-    const f = this.frame();
+    const f = this.currentFrame();
     const reference = this.frequency() || 1;
     return this.channels().map((c, k) => {
       const ratio = (c.frequency ?? reference) / reference;
@@ -194,7 +211,7 @@ export class EvaScopeComponent {
 
   /** Состояние канала по id; по умолчанию «в фазе». */
   protected stateOf(id: string): EvaSyncState {
-    return this.frame().states[id] ?? 'lock';
+    return this.currentFrame().states[id] ?? 'lock';
   }
 
   /** Текст подписи оси для индекса деления (шаг 90°). */

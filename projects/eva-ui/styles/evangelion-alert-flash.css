@@ -7,8 +7,8 @@
   --af-ground: #000;
   --af-red: #e3241b;
   --af-red-deep: #6f0d08;
-  --af-word: #ff7a22;
-  --af-rule: #ff7a22;
+  --af-word: color-mix(in srgb, var(--eu-accent) 92%, #fff);
+  --af-rule: color-mix(in srgb, var(--eu-accent) 92%, #fff);
   --af-field: #d9261c;
   --af-field-alert: #ea451f;
   --af-ink: #0d0302;
@@ -296,12 +296,12 @@
 /* ---------- themes: colour only ---------- */
 .eu-shell[data-theme="modern"] .eu-af {
   --af-ground: #09090b;
-  --af-red: #e0361c;
+  --af-red: var(--eu-alert);
   --af-red-deep: #7a2213;
-  --af-word: #d5b465;
-  --af-rule: #d5b465;
-  --af-field: #e0361c;
-  --af-field-alert: #d5b465;
+  --af-word: var(--eu-warn, #d5b465);
+  --af-rule: var(--eu-warn, #d5b465);
+  --af-field: var(--eu-alert);
+  --af-field-alert: var(--eu-warn, #d5b465);
   --af-ink: #09090b;
 }
 .eu-shell[data-theme="mono"] .eu-af {

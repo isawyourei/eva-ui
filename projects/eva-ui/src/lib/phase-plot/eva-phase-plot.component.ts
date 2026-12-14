@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input } from '@angular/core';
 import {
   EVA_SYNC_EMPTY_FRAME,
   type EvaSyncChannel,
@@ -8,6 +8,7 @@ import {
   evaTickLabel,
   evaWorstState,
 } from '../sync/eva-sync.model';
+import type { EvaSyncModel } from '../sync/eva-sync-model';
 
 /* геометрия, единицы viewBox; блок ставит её рядом с осциллографом в пропорции 470:480 */
 /** Ширина viewBox графика фаз. */
@@ -91,6 +92,8 @@ export class EvaPhasePlotComponent {
   readonly channels = input<readonly EvaSyncChannel[]>([]);
   /** Текущий кадр данных: смещения по id и состояния. */
   readonly frame = input<EvaSyncFrame>(EVA_SYNC_EMPTY_FRAME);
+  /** Модель синхронизации: если задана, кадр берётся из неё, а `frame` игнорируется; часть сама подключается к видимости. */
+  readonly model = input<EvaSyncModel | null>(null);
   /** Предел, градусы: за ним канал вне фазы; рисуется полоса допуска. */
   readonly threshold = input<number>(30);
   /** Шкала смещения от -range до +range, градусы. */
@@ -110,6 +113,20 @@ export class EvaPhasePlotComponent {
   /** Доступное имя; по умолчанию собирается из подписи и предела. */
   readonly ariaLabel = input<string>('');
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  constructor() {
+    /* подключение к модели: цикл работает, пока часть на экране */
+    effect((onCleanup) => {
+      const m = this.model();
+      if (!m) return;
+      onCleanup(m.observe(this.host.nativeElement));
+    });
+  }
+
+  /** Кадр: из модели, если она задана, иначе из input `frame`. */
+  protected readonly currentFrame = computed<EvaSyncFrame>(() => this.model()?.frame() ?? this.frame());
+
   protected readonly viewBox = `0 0 ${PHASE_PLOT_W} ${PHASE_PLOT_H}`;
   protected readonly axis = F_AXIS;
   protected readonly row0 = F_ROW0;
@@ -127,7 +144,7 @@ export class EvaPhasePlotComponent {
 
   /** Худшее состояние канала: общее для всей части (`data-state`). */
   protected readonly state = computed<EvaSyncState>(() =>
-    evaWorstState(this.channels().map((c) => this.frame().states[c.id] ?? 'lock')),
+    evaWorstState(this.channels().map((c) => this.currentFrame().states[c.id] ?? 'lock')),
   );
 
   /** Деления шкалы: большие через шаг ×2, подписи только у больших. */
@@ -150,7 +167,7 @@ export class EvaPhasePlotComponent {
 
   /** Пути строк: плоский хвост до изгиба, затем наклон к смещению канала. */
   protected readonly fanPaths = computed<string[]>(() => {
-    const f = this.frame();
+    const f = this.currentFrame();
     const lead = this.lead();
     const pitch = this.fanPitch();
     return this.channels().map((c, k) => {
@@ -163,7 +180,7 @@ export class EvaPhasePlotComponent {
 
   /** X-координаты концов строк (квадраты на оси). */
   protected readonly endXs = computed<number[]>(() => {
-    const f = this.frame();
+    const f = this.currentFrame();
     return this.channels().map((c) => this.fx(f.offsets[c.id] ?? 0) - 3.5);
   });
 
@@ -174,7 +191,7 @@ export class EvaPhasePlotComponent {
 
   /** Состояние канала по id; по умолчанию «в фазе». */
   protected stateOf(id: string): EvaSyncState {
-    return this.frame().states[id] ?? 'lock';
+    return this.currentFrame().states[id] ?? 'lock';
   }
 
   /** Подпись деления: градусы со знаком, ноль — «±0». */

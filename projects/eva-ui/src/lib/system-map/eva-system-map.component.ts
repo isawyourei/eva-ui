@@ -41,6 +41,7 @@ import {
   systemMapRound,
   systemMapSlabPoints,
 } from './system-map-model';
+import { EvaSfxService } from '../sfx/eva-sfx.service';
 
 /** Медиа-запрос, при котором карта не движется. */
 const REDUCE_QUERY = '(prefers-reduced-motion: reduce)';
@@ -266,6 +267,7 @@ interface FileLineView {
 export class EvaSystemMapComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly sfx = inject(EvaSfxService);
 
   /** Узлы карты. */
   readonly nodes = input.required<SystemMapNode[]>();
@@ -684,6 +686,7 @@ export class EvaSystemMapComponent {
     const node = this.nodes().find((n) => n.id === id);
     if (!node) return;
     const next = this.selected() === id ? null : id;
+    this.sfx.play('click');
     this.selected.set(next);
     this.nodeSelect.emit(next ? node : null);
   }

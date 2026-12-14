@@ -57,3 +57,8 @@ export * from './lib/alert-flash/eva-alert-flash.component';
 export * from './lib/emergency/eva-emergency.component';
 export * from './lib/emergency-hex/eva-emergency-hex.component';
 export * from './lib/countdown/eva-countdown.component';
+export * from './lib/sfx/eva-sfx.service';
+export * from './lib/sync/eva-sync-model';
+export * from './lib/theme/eva-tokens';
+export * from './lib/hex-field/eva-hex-field-skin';
+export * from './lib/waveform/eva-waveform-skin';

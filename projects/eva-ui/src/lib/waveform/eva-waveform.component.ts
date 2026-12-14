@@ -8,11 +8,19 @@ import {
   ElementRef,
   inject,
   input,
+  signal,
   untracked,
   viewChild,
 } from '@angular/core';
-import type { EvaTheme } from '../theme/eva-theme';
 import { EvaThemeService } from '../theme/eva-theme.service';
+import {
+  EVA_TOKEN_DEFAULTS,
+  equalEvaTokens,
+  observeEvaTokens,
+  readEvaTokens,
+  type EvaTokens,
+} from '../theme/eva-tokens';
+import { waveformSkinFor, type EvaWaveformSkin } from './eva-waveform-skin';
 
 /** Тон трубки для легенды: сигнал, смещение, носитель или эталон. */
 export type EvaWaveformTone = 'signal' | 'offset' | 'carrier' | 'reference';
@@ -69,68 +77,6 @@ export interface EvaWaveformReadout {
   unit?: string;
 }
 
-/** Набор цветов и шрифтов одной темы. */
-interface EvaWaveformSkin {
-  bg: string;
-  cross: string;
-  crossWidth: number;
-  back: string;
-  main: readonly [string, string, string];
-  dummy: readonly [string, string];
-  trim: readonly [string, string];
-  strand: number;
-  rail: string;
-  railHeight: number;
-  scale: string;
-  font: string;
-}
-
-/** Скины трёх тем графика; `crimson` и `original` используют «original». */
-const SKINS: Record<'original' | 'modern' | 'mono', EvaWaveformSkin> = {
-  original: {
-    bg: '#060405',
-    cross: 'rgba(244, 232, 220, 0.72)',
-    crossWidth: 1.2,
-    back: 'rgba(175, 22, 16, 0.42)',
-    main: ['rgba(72, 124, 255, 0.9)', 'rgba(216, 78, 180, 0.9)', 'rgba(248, 96, 36, 0.92)'],
-    dummy: ['rgba(94, 227, 155, 0.92)', 'rgba(50, 232, 216, 0.85)'],
-    trim: ['rgba(240, 110, 52, 0.65)', 'rgba(227, 28, 24, 0.92)'],
-    strand: 1,
-    rail: '#f4e8dc',
-    railHeight: 3,
-    scale: '#f4e8dc',
-    font: '700 11px "Barlow Condensed", sans-serif',
-  },
-  modern: {
-    bg: 'transparent',
-    cross: 'rgba(159, 159, 169, 0.5)',
-    crossWidth: 1,
-    back: 'rgba(126, 31, 16, 0.5)',
-    main: ['rgba(90, 105, 196, 0.85)', 'rgba(232, 68, 31, 0.8)', 'rgba(213, 180, 101, 0.9)'],
-    dummy: ['rgba(158, 156, 150, 0.85)', 'rgba(216, 212, 204, 0.8)'],
-    trim: ['rgba(130, 107, 58, 0.8)', 'rgba(224, 54, 28, 0.95)'],
-    strand: 0.6,
-    rail: '#8c2810',
-    railHeight: 1,
-    scale: '#9f9fa9',
-    font: '500 9px {wide}, sans-serif',
-  },
-  mono: {
-    bg: 'transparent',
-    cross: 'rgba(156, 156, 156, 0.5)',
-    crossWidth: 1,
-    back: 'rgba(70, 70, 70, 0.6)',
-    main: ['rgba(110, 110, 110, 0.9)', 'rgba(170, 170, 170, 0.85)', 'rgba(240, 240, 240, 0.92)'],
-    dummy: ['rgba(140, 140, 140, 0.85)', 'rgba(220, 220, 220, 0.8)'],
-    trim: ['rgba(138, 138, 138, 0.8)', 'rgba(255, 255, 255, 0.95)'],
-    strand: 0.6,
-    rail: '#6a6a6a',
-    railHeight: 1,
-    scale: '#9c9c9c',
-    font: '500 9px {wide}, sans-serif',
-  },
-};
-
 /** Скин, вычисленный из CSS-переменных и запасных значений. */
 interface EvaWaveformResolved {
   bg: string;
@@ -167,12 +113,6 @@ interface EvaWaveformPaint {
 const signedInt = (n: number): string => (n > 0 ? `+${n}` : `${n}`);
 
 /** Скин темы; `crimson` использует набор `original`. */
-function skinFor(theme: EvaTheme): EvaWaveformSkin {
-  if (theme === 'modern') return SKINS.modern;
-  if (theme === 'mono') return SKINS.mono;
-  return SKINS.original;
-}
-
 /** Пара значений: одно значение повторяется для обеих полос. */
 function pairOf(v: string | [string, string] | undefined): [string?, string?] {
   return v === undefined ? [] : typeof v === 'string' ? [v, v] : v;
@@ -341,6 +281,8 @@ export class EvaWaveformComponent {
   private readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly themeService = inject(EvaThemeService);
   private readonly destroyRef = inject(DestroyRef);
+  /** Токены `--eu-*` корня; обновляются при старте и при смене темы или значений. */
+  private readonly tokens = signal<EvaTokens>(EVA_TOKEN_DEFAULTS, { equal: equalEvaTokens });
 
   /** Состояние отрисовки: контекст и размеры появляются после первого рендера в браузере. */
   private ctx: CanvasRenderingContext2D | null = null;
@@ -376,7 +318,7 @@ export class EvaWaveformComponent {
   protected readonly legendItems = computed<{ label: string; color: string }[]>(() => {
     const legend = this.legend();
     const alert = this.alert();
-    const skin = skinFor(this.themeService.theme());
+    const skin = waveformSkinFor(this.themeService.theme(), this.tokens());
     let items: EvaWaveformLegendItem[];
     if (legend === true) {
       items = this.reference()
@@ -476,7 +418,17 @@ export class EvaWaveformComponent {
     };
     document.addEventListener('visibilitychange', onVis);
 
+    const root = this.root;
+    const unobserveTokens = root
+      ? observeEvaTokens(root, () => {
+          this.tokens.set(readEvaTokens(root));
+          this.restyle();
+        })
+      : () => undefined;
+    if (root) this.tokens.set(readEvaTokens(root));
+
     this.destroyRef.onDestroy(() => {
+      unobserveTokens();
       this.stop();
       io.disconnect();
       ro.disconnect();
@@ -510,7 +462,7 @@ export class EvaWaveformComponent {
   /** Перечитывает CSS-переменные; вызывается не чаще раза в секунду. */
   private restyle(): void {
     if (!this.root) return;
-    this.res = resolveSkin(this.root, skinFor(this.themeService.theme()));
+    this.res = resolveSkin(this.root, waveformSkinFor(this.themeService.theme(), this.tokens()));
     this.styledAt = performance.now();
   }
 

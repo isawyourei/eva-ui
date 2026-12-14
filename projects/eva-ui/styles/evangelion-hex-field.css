@@ -5,7 +5,7 @@
   width: 100%;
   display: flex;
   flex-direction: column;
-  border: 1.5px solid #e06a26;
+  border: 1.5px solid color-mix(in srgb, var(--eu-accent) 86%, #000);
   background: #040807;
   box-shadow: var(--eu-glow);
   overflow: hidden;
@@ -16,8 +16,8 @@
   position: relative;
   height: 32px;
   flex: 0 0 auto;
-  border-top: 2px solid #f08724;
-  border-bottom: 2px solid #f08724;
+  border-top: 2px solid var(--eu-accent);
+  border-bottom: 2px solid var(--eu-accent);
   background: repeating-linear-gradient(
     -62deg,
     #eaa626 0 13px,
@@ -26,7 +26,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: inset 0 0 10px rgba(240, 135, 36, 0.35);
+  box-shadow: inset 0 0 10px color-mix(in srgb, var(--eu-accent) 35%, transparent);
 }
 
 .eu-atf-band-top {
@@ -46,20 +46,20 @@
   height: 100%;
   padding: 0 14px;
   background: #3d0e0a;
-  border-inline: 2px solid #f08724;
+  border-inline: 2px solid var(--eu-accent);
   box-shadow:
     inset 4px 0 0 #3d0e0a,
     inset -4px 0 0 #3d0e0a,
-    inset 6px 0 0 rgba(240, 135, 36, 0.85),
-    inset -6px 0 0 rgba(240, 135, 36, 0.85);
+    inset 6px 0 0 color-mix(in srgb, var(--eu-accent) 85%, transparent),
+    inset -6px 0 0 color-mix(in srgb, var(--eu-accent) 85%, transparent);
 }
 
 .eu-atf-nameplate span {
   display: inline-block;
   font: 800 17px/1 var(--eva-mincho), serif;
   letter-spacing: 0.06em;
-  color: #f49058;
-  text-shadow: 0 0 8px rgba(240, 135, 36, 0.72);
+  color: color-mix(in srgb, var(--eu-accent) 82%, #fff);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--eu-accent) 72%, transparent);
   transform: scaleX(0.92);
 }
 
@@ -89,21 +89,21 @@
   transform: translateX(-50%);
   width: min(76%, 320px);
   padding: 4px;
-  border: 2px solid #f08724;
+  border: 2px solid var(--eu-accent);
   border-radius: 10px;
   background: rgba(14, 6, 3, 0.56);
   box-shadow:
-    0 0 14px rgba(240, 135, 36, 0.45),
-    inset 0 0 10px rgba(240, 135, 36, 0.18);
+    0 0 14px color-mix(in srgb, var(--eu-accent) 45%, transparent),
+    inset 0 0 10px color-mix(in srgb, var(--eu-accent) 18%, transparent);
   pointer-events: none;
 }
 
 .eu-atf-plate-inner {
-  border: 2px solid #f08724;
+  border: 2px solid var(--eu-accent);
   border-radius: 6px;
   padding: 8px 12px 9px;
-  color: #f49058;
-  text-shadow: 0 0 8px rgba(240, 135, 36, 0.65);
+  color: color-mix(in srgb, var(--eu-accent) 82%, #fff);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--eu-accent) 65%, transparent);
 }
 
 .eu-atf-unit {
@@ -122,8 +122,8 @@
 .eu-atf-rule {
   height: 2px;
   margin: 5px 0 4px;
-  background: #f08724;
-  box-shadow: 0 0 6px rgba(240, 135, 36, 0.7);
+  background: var(--eu-accent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--eu-accent) 70%, transparent);
 }
 
 .eu-atf-subline {
@@ -143,7 +143,7 @@
   justify-content: space-between;
   gap: 8px;
   color: #ff9a4a;
-  text-shadow: 0 0 6px rgba(240, 135, 36, 0.6);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--eu-accent) 60%, transparent);
 }
 .eu-atf-tags {
   display: flex;
@@ -155,9 +155,9 @@
   display: flex;
   flex-direction: column;
   padding: 3px 8px 4px;
-  border: 2px solid #f08724;
+  border: 2px solid var(--eu-accent);
   background: rgba(10, 4, 2, 0.62);
-  box-shadow: 0 0 10px rgba(240, 135, 36, 0.35);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--eu-accent) 35%, transparent);
 }
 .eu-atf-tag-code {
   font: 600 clamp(9px, 1.1vw, 12px)/1 var(--eva-telop), sans-serif;
@@ -174,15 +174,15 @@
   flex-direction: column;
   align-items: stretch;
   padding: 3px 9px 2px;
-  border: 2px solid #f08724;
-  outline: 2px solid #f08724;
+  border: 2px solid var(--eu-accent);
+  outline: 2px solid var(--eu-accent);
   outline-offset: 3px;
   background: rgba(10, 4, 2, 0.62);
-  box-shadow: 0 0 12px rgba(240, 135, 36, 0.4);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--eu-accent) 40%, transparent);
 }
 .eu-atf-alarm-line {
   font: 600 clamp(9px, 1.1vw, 12px)/1.1 var(--eva-telop), sans-serif;
-  border-bottom: 2px solid #f08724;
+  border-bottom: 2px solid var(--eu-accent);
   padding-bottom: 2px;
 }
 .eu-atf-alarm-word {

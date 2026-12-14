@@ -4,12 +4,12 @@
    read by the component and fall back to the theme's skin, so they are not set here. */
 
 .eu-wf {
-  --wf-card: #060405;
-  --wf-border: rgba(240, 135, 36, 0.5);
-  --wf-ink: #f4e8dc;
-  --wf-muted: rgba(244, 232, 220, 0.62);
-  --wf-accent: #f08724;
-  --wf-alert: #e31c18;
+  --wf-card: var(--eu-bg);
+  --wf-border: color-mix(in srgb, var(--eu-accent) 50%, transparent);
+  --wf-ink: var(--eu-ink);
+  --wf-muted: color-mix(in srgb, var(--eu-ink) 62%, transparent);
+  --wf-accent: var(--eu-accent);
+  --wf-alert: var(--eu-alert);
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -120,8 +120,8 @@
   --wf-border: rgba(255, 255, 255, 0.1);
   --wf-ink: #fafafa;
   --wf-muted: #9f9fa9;
-  --wf-accent: #d5b465;
-  --wf-alert: #e0361c;
+  --wf-accent: var(--eu-warn, #d5b465);
+  --wf-alert: var(--eu-alert);
 }
 /* ---------- Mono: greys only; alert reads as weight, not hue ---------- */
 .eu-shell[data-theme="mono"] .eu-wf {

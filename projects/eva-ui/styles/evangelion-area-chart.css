@@ -3,17 +3,17 @@
    black with a glow. Modern: a shadcn chart card in EVA data colours. Mono: greys. */
 
 .eu-ac {
-  --ac-amber: #f08724;
+  --ac-amber: var(--eu-accent);
   --ac-red: #e3241b;
   --ac-blue: #5a69c4;
   --ac-mint: #55f0b1;
   --ac-grey: #8a8f99;
   --ac-fill: 0.34;
   --ac-line-w: 1.8px;
-  --ac-glow: drop-shadow(0 0 4px rgba(240, 135, 36, 0.55));
+  --ac-glow: drop-shadow(0 0 4px color-mix(in srgb, var(--eu-accent) 55%, transparent));
   --ac-card: #050403;
   --ac-border: #7a3a12;
-  --ac-grid: rgba(240, 135, 36, 0.18);
+  --ac-grid: color-mix(in srgb, var(--eu-accent) 18%, transparent);
   --ac-tick: #c9742e;
   --ac-ink: #f6c08a;
   --ac-muted: #b06a33;
@@ -203,8 +203,8 @@
 
 /* ---------- Modern: a shadcn chart card in EVA data colours ---------- */
 .eu-shell[data-theme="modern"] .eu-ac {
-  --ac-amber: #d5b465;
-  --ac-red: #e0361c;
+  --ac-amber: var(--eu-warn, #d5b465);
+  --ac-red: var(--eu-alert);
   --ac-blue: #5a69c4;
   --ac-mint: #6fcf97;
   --ac-grey: #71717b;
