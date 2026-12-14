@@ -1,0 +1,73 @@
+/* Собственные стили eva-ui (не из оригинала EVA-UI): универсальная панель. */
+.eva-card {
+  display: block;
+  border: 1.5px solid var(--eu-border-soft);
+  background: var(--eu-surface);
+  color: var(--eu-ink);
+}
+.eva-card-head {
+  padding: 10px 14px;
+  border-bottom: 1.5px solid var(--eu-border-soft);
+  background: var(--eu-surface-2);
+  color: var(--eu-accent);
+  font: 700 15px/1 var(--eva-telop), sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.eva-card-body { padding: 14px; }
+
+/* Режим eva-shell без собственного бокса: только раздаёт токены темы потомкам. */
+.eu-shell.eva-shell-contents { display: contents; }
+
+/* Поля формы: подсказка, ошибка, фокус, отключённое состояние. */
+.eva-field-hint { font: 400 12px/1.3 var(--eva-mono), monospace; color: var(--eu-muted); }
+.eva-field-error { font: 400 12px/1.3 var(--eva-mono), monospace; color: var(--eu-alert); }
+.eu-input:focus-visible,
+.eu-textarea:focus-visible,
+.eu-input-group:focus-within { outline: none; border-color: var(--eu-accent); box-shadow: var(--eu-glow); }
+.eu-input:disabled,
+.eu-textarea:disabled { opacity: 0.45; cursor: not-allowed; }
+.eu-textarea { resize: vertical; min-height: 5rem; }
+.eu-switch:focus-visible,
+.eu-check-box:focus-visible,
+.eu-radio-btn:focus-visible,
+.eu-btn:focus-visible { outline: 2px solid var(--eu-accent); outline-offset: 2px; }
+.eu-switch:disabled,
+.eu-check-box:disabled,
+.eu-radio-btn:disabled,
+.eva-disabled { opacity: 0.45; cursor: not-allowed; }
+.eva-switch { display: inline-flex; }
+
+/* Select / Multi-select: значение, шевron, чипы, поиск, длинные списки. */
+.eva-select { display: block; min-width: 0; }
+.eu-select-trigger { gap: 8px; text-align: left; min-height: 38px; }
+.eu-select-trigger:focus-visible { outline: 2px solid var(--eu-accent); outline-offset: 2px; }
+.eu-select-trigger:disabled,
+.eu-select-trigger[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+.eva-select-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eva-placeholder { color: var(--eu-muted); font-weight: 400; }
+.eva-select-chevron { color: var(--eu-accent); font-size: 12px; flex: none; }
+.eu-select-list { max-height: 18rem; overflow-y: auto; }
+.eu-select-item .eva-select-text { overflow: hidden; text-overflow: ellipsis; }
+.eu-select-item.eva-blocked { opacity: 0.4; cursor: not-allowed; }
+.eva-select-empty { padding: 10px 12px; color: var(--eu-muted); font: 400 12px/1.3 var(--eva-mono), monospace; }
+.eva-select-search { padding: 6px 6px 2px; }
+.eva-multi-trigger { height: auto; align-items: center; flex-wrap: nowrap; }
+.eva-chips { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.eva-chip {
+  display: inline-flex; align-items: center; gap: 4px; max-width: 100%;
+  padding: 3px 4px 3px 8px;
+  border: 1.5px solid var(--eu-border); background: var(--eu-bg); color: var(--eu-ink);
+  font: 700 12px/1 var(--eva-telop), sans-serif; letter-spacing: 0.04em;
+}
+.eva-chip-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eva-chip-x { border: 0; background: transparent; color: var(--eu-accent); font-size: 14px; line-height: 1; cursor: pointer; padding: 0 3px; }
+.eva-chip-x:hover { color: var(--eu-ink); }
+
+/* Dialog / Toast */
+.eva-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.eva-dialog-body { max-height: calc(100vh - 220px); overflow: auto; margin-bottom: 14px; }
+.eva-dialog-body:empty { display: none; }
+.eva-toast-outlet { position: fixed; top: 16px; right: 16px; z-index: 1100; width: min(360px, calc(100vw - 32px)); pointer-events: none; }
+.eva-toast-outlet .eu-toast { pointer-events: auto; }
+

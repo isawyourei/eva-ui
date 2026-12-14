@@ -1,0 +1,50 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm"
+  },
+  "newProjectRoot": "projects",
+  "projects": {
+    "eva-ui": {
+      "projectType": "library",
+      "root": "projects/eva-ui",
+      "sourceRoot": "projects/eva-ui",
+      "prefix": "eva",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/eva-ui/tsconfig.lib.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/eva-ui/styles",
+                "output": "styles"
+              },
+              {
+                "glob": "**/*",
+                "input": "projects/eva-ui/fonts",
+                "output": "fonts"
+              }
+            ]
+          },
+          "configurations": {
+            "production": {},
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/eva-ui/tsconfig.spec.json"
+          }
+        }
+      }
+    }
+  }
+}
