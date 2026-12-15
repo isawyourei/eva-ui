@@ -50,6 +50,12 @@ provideEvaTheme({ default: brand, presets: [brand] });
 Готовый пример пресета — `EVA_PRESET_CRIMSON` (чёрно-малиновая палитра). Canvas-компоненты (HexField, Waveform, TopoMap)
 перестраивают скин из токенов автоматически.
 
+## Лицензия
+
+MIT (см. `LICENSE`). Порт основан на [Evangelion UI](https://www.ff.bio/ui/evangelion), также распространяемом под MIT.
+Подробности, шрифты (SIL OFL) и оговорки про торговые марки — в `projects/eva-ui/NOTICE.md`.
+Проект не связан с автором оригинала и правообладателями «Evangelion».
+
 ## Разработка
 
 ```
