@@ -50,20 +50,20 @@ export const EVA_TOKEN_VARS: Readonly<Record<keyof EvaTokens, string>> = {
   blue: '--eu-blue',
 };
 
-/** Запасные значения (палитра crimson) для токенов, которые не удалось прочитать. */
+/** Запасные значения (палитра Original) для токенов, которые не удалось прочитать. */
 export const EVA_TOKEN_DEFAULTS: EvaTokens = {
-  bg: [5, 5, 5, 1],
-  surface: [14, 14, 16, 1],
-  surface2: [23, 23, 23, 1],
-  accent: [243, 65, 97, 1],
-  accentInk: [255, 255, 255, 1],
-  border: [243, 65, 97, 0.5],
-  borderSoft: [255, 255, 255, 0.1],
-  ink: [236, 236, 241, 1],
-  muted: [236, 236, 241, 0.62],
+  bg: [6, 4, 5, 1],
+  surface: [11, 6, 7, 1],
+  surface2: [18, 9, 10, 1],
+  accent: [240, 135, 36, 1],
+  accentInk: [6, 4, 5, 1],
+  border: [240, 135, 36, 0.5],
+  borderSoft: [240, 135, 36, 0.24],
+  ink: [244, 232, 220, 1],
+  muted: [244, 232, 220, 0.62],
   mint: [94, 227, 155, 1],
-  alert: [255, 106, 61, 1],
-  alertLift: [58, 18, 8, 1],
+  alert: [227, 28, 24, 1],
+  alertLift: [74, 7, 0, 1],
   blue: [76, 150, 255, 1],
 };
 

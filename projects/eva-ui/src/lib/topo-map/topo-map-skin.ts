@@ -1,4 +1,4 @@
-import type { EvaTheme } from '../theme/eva-theme';
+import type { EvaSkinTheme } from '../theme/eva-theme';
 import { lighten, mixRgba, type EvaRgba, type EvaTokens } from '../theme/eva-tokens';
 import type { TopoTone } from './topo-map-model';
 
@@ -139,7 +139,7 @@ export function topoRgbaToHex(c: EvaRgba): string {
 /**
  * Скин 3D-карты из токенов темы `--eu-*`: фон и «ложе» — смесь `bg` с акцентом,
  * изолинии и рамка — акцент и его оттенки, тона зон — `alert` / `blue` / `mint`.
- * Подходит для crimson и любой пользовательской темы.
+ * Подходит для любого пресета и пользовательской темы.
  */
 export function buildTopoSkin(t: EvaTokens): TopoSkin {
   const { accent, alert, bg, blue, mint } = t;
@@ -179,9 +179,9 @@ export function buildTopoSkin(t: EvaTokens): TopoSkin {
 
 /**
  * Скин карты для темы. original / modern / mono — статические значения из React-кита;
- * остальные темы (crimson и пользовательские) строятся из переданных токенов.
+ * пресеты и пользовательские темы (`custom`) строятся из переданных токенов.
  */
-export function topoSkinFor(theme: EvaTheme, tokens: EvaTokens): TopoSkin {
+export function topoSkinFor(theme: EvaSkinTheme, tokens: EvaTokens): TopoSkin {
   switch (theme) {
     case 'original':
       return ORIGINAL_SKIN;

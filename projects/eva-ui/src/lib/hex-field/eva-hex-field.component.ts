@@ -258,7 +258,7 @@ export class EvaHexFieldComponent {
   /** Токены `--eu-*` хоста; обновляются при старте и при смене темы или значений. */
   private readonly tokens = signal<EvaTokens>(EVA_TOKEN_DEFAULTS, { equal: equalEvaTokens });
   private readonly skin = computed<EvaHexFieldSkin>(() =>
-    hexFieldSkinFor(this.themeService.theme(), this.tokens()),
+    hexFieldSkinFor(this.themeService.skinTheme(), this.tokens()),
   );
 
   private readonly wrapRef = viewChild.required<ElementRef<HTMLDivElement>>('wrap');

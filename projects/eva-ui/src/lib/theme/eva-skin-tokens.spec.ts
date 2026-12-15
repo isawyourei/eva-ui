@@ -15,7 +15,7 @@ function customTokens(accent: string): EvaTokens {
 
 describe('скины из токенов', () => {
   it('hex-field: crimson строится из токенов и не содержит захардкоженного REI-малинового', () => {
-    const skin = hexFieldSkinFor('crimson', customTokens('#123456'));
+    const skin = hexFieldSkinFor('custom', customTokens('#123456'));
     expect(skin.wire[0]).toBe('rgba(18, 52, 86, 1)');
     expect(skin.operation[1]).toBe('rgba(18, 52, 86, 0.74)');
     expect(JSON.stringify(skin)).not.toContain('225, 29, 72');
@@ -38,7 +38,7 @@ describe('скины из токенов', () => {
   });
 
   it('waveform: crimson строится из токенов без REI-значений', () => {
-    const skin = waveformSkinFor('crimson', customTokens('#123456'));
+    const skin = waveformSkinFor('custom', customTokens('#123456'));
     expect(skin.back).toBe('rgba(18, 52, 86, 0.42)');
     expect(skin.trim[1]).toBe('rgba(0, 255, 0, 0.92)');
     expect(JSON.stringify(skin)).not.toContain('225, 29, 72');

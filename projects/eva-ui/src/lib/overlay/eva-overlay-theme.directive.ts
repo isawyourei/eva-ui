@@ -11,6 +11,7 @@ import { EvaThemeService } from '../theme/eva-theme.service';
     class: 'eu-shell eva-shell-contents',
     '[attr.data-theme]': 'themes.dataTheme()',
     '[attr.data-fui]': 'themes.fui() ? "" : null',
+    '[style]': 'themes.vars()',
   },
 })
 export class EvaOverlayThemeDirective {

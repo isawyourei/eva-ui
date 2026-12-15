@@ -254,10 +254,10 @@ describe('topo-map 3d: камера', () => {
 });
 
 describe('topo-map skin', () => {
-  it('crimson строится из токенов, остальные темы — статические', () => {
-    const crimson = topoSkinFor('crimson', EVA_TOKEN_DEFAULTS);
-    expect(crimson.frame).toBe('#f34161');
-    expect(crimson.tones.red).toBe('#ff6a3d');
+  it('custom строится из токенов, остальные темы — статические', () => {
+    const fromTokens = topoSkinFor('custom', { ...EVA_TOKEN_DEFAULTS, accent: [243, 65, 97, 1], alert: [255, 106, 61, 1] });
+    expect(fromTokens.frame).toBe('#f34161');
+    expect(fromTokens.tones.red).toBe('#ff6a3d');
     expect(topoSkinFor('original', EVA_TOKEN_DEFAULTS).bg).toBe('#020503');
     expect(topoSkinFor('mono', EVA_TOKEN_DEFAULTS).tones.red).toBe('#ffffff');
     const custom = buildTopoSkin({ ...EVA_TOKEN_DEFAULTS, accent: [0, 200, 255, 1] });

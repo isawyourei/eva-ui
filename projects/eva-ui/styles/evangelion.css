@@ -312,7 +312,7 @@ body:has(.eva-root) ::selection {
 .eu-chamber-card {
   padding: 18px;
   border: 2.5px solid var(--eu-accent);
-  background: #5ee993;
+  background: var(--eu-mint);
   color: #060a08;
   display: flex;
   flex-direction: column;
@@ -321,8 +321,8 @@ body:has(.eva-root) ::selection {
   clip-path: polygon(0 0, 100% 0, 100% 80%, 84% 100%, 16% 100%, 0 80%);
   cursor: pointer;
 }
-.eu-chamber-card[data-vote="rejected"] { background: #b8160c; color: #2c0402; }
-.eu-chamber-card[data-vote="deliberating"] { background: #7bb8f5; color: #081426; }
+.eu-chamber-card[data-vote="rejected"] { background: color-mix(in srgb, var(--eu-alert) 82%, black); color: #2c0402; }
+.eu-chamber-card[data-vote="deliberating"] { background: color-mix(in srgb, var(--eu-blue) 75%, white); color: #081426; }
 .eu-chamber-code { font: 400 11px/1 var(--eva-mono), monospace; opacity: 0.78; }
 .eu-chamber-name { font: 700 32px/1 var(--eva-telop), sans-serif; letter-spacing: 0.04em; text-align: center; }
 .eu-chamber-verdict { font: 700 13px/1 var(--eva-mono), monospace; text-align: center; }

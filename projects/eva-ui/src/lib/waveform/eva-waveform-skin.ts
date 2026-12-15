@@ -1,4 +1,4 @@
-import type { EvaTheme } from '../theme/eva-theme';
+import type { EvaSkinTheme } from '../theme/eva-theme';
 import { lighten, mixRgba, rgbaCss, type EvaRgba, type EvaTokens } from '../theme/eva-tokens';
 
 /** Набор цветов и шрифтов одной темы. */
@@ -92,9 +92,9 @@ export function buildWaveformSkin(t: EvaTokens): EvaWaveformSkin {
 
 /**
  * Скин волны для темы. original / modern / mono — статические значения из React-кита;
- * crimson и пользовательские темы строятся из переданных токенов.
+ * пресеты и пользовательские темы (`custom`) строятся из переданных токенов.
  */
-export function waveformSkinFor(theme: EvaTheme, tokens: EvaTokens): EvaWaveformSkin {
+export function waveformSkinFor(theme: EvaSkinTheme, tokens: EvaTokens): EvaWaveformSkin {
   switch (theme) {
     case 'original':
       return ORIGINAL_SKIN;

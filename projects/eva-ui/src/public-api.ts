@@ -3,6 +3,7 @@
  */
 export * from './lib/theme/eva-theme';
 export * from './lib/theme/eva-theme.service';
+export * from './lib/theme/eva-theme-preset';
 export * from './lib/shell/eva-shell.component';
 export * from './lib/button/eva-button.directive';
 export * from './lib/badge/eva-badge.component';

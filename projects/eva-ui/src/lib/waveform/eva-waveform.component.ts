@@ -113,7 +113,7 @@ interface EvaWaveformPaint {
 /** Знаковое целое: «+12», «-5», «0». */
 const signedInt = (n: number): string => (n > 0 ? `+${n}` : `${n}`);
 
-/** Скин темы; `crimson` использует набор `original`. */
+
 /** Пара значений: одно значение повторяется для обеих полос. */
 function pairOf(v: string | [string, string] | undefined): [string?, string?] {
   return v === undefined ? [] : typeof v === 'string' ? [v, v] : v;
@@ -319,7 +319,7 @@ export class EvaWaveformComponent {
   protected readonly legendItems = computed<{ label: string; color: string }[]>(() => {
     const legend = this.legend();
     const alert = this.alert();
-    const skin = waveformSkinFor(this.themeService.theme(), this.tokens());
+    const skin = waveformSkinFor(this.themeService.skinTheme(), this.tokens());
     let items: EvaWaveformLegendItem[];
     if (legend === true) {
       items = this.reference()
@@ -373,7 +373,7 @@ export class EvaWaveformComponent {
       this.rails();
       this.ticks();
       this.colors();
-      this.themeService.theme();
+      this.themeService.skinTheme();
       untracked(() => this.kick());
     });
     afterNextRender(() => this.setup());
@@ -466,7 +466,7 @@ export class EvaWaveformComponent {
   /** Перечитывает CSS-переменные; вызывается не чаще раза в секунду. */
   private restyle(): void {
     if (!this.root) return;
-    this.res = resolveSkin(this.root, waveformSkinFor(this.themeService.theme(), this.tokens()));
+    this.res = resolveSkin(this.root, waveformSkinFor(this.themeService.skinTheme(), this.tokens()));
     this.styledAt = performance.now();
   }
 

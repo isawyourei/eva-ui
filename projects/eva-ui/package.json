@@ -1,7 +1,7 @@
 {
   "name": "@isawyourei/eva-ui",
   "version": "0.1.0",
-  "description": "Angular-библиотека компонентов в стиле Evangelion UI (тема crimson для REI)",
+  "description": "Angular-библиотека компонентов в стиле Evangelion UI",
   "license": "MIT",
   "repository": {
     "type": "git",

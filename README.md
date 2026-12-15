@@ -1,6 +1,6 @@
 # @isawyourei/eva-ui
 
-Angular-библиотека компонентов в стиле [Evangelion UI](https://www.ff.bio/ui/evangelion) (MIT) с темой `crimson` для REI.
+Angular-библиотека компонентов в стиле [Evangelion UI](https://www.ff.bio/ui/evangelion) (MIT).
 Standalone-компоненты, signals, OnPush; формы — через `ControlValueAccessor`.
 
 ## Установка
@@ -30,7 +30,25 @@ Standalone-компоненты, signals, OnPush; формы — через `Con
 ```ts
 import { EvaButtonDirective, EvaCardComponent, EvaToastService } from '@isawyourei/eva-ui';
 ```
-Темы: `crimson` (по умолчанию), `original`, `modern`, `mono` — `EvaThemeService`.
+## Темы
+
+Встроенные: `original` (по умолчанию), `modern`, `mono` — переключаются через `EvaThemeService.setTheme()`.
+Для `modern` и `mono` автоматически включается слой пост-обработки на WebGPU (клавиша `P`, `?post=0`).
+
+Свою тему достаточно собрать из одного цвета — остальные токены (`--eu-*`) выводятся от него:
+
+```ts
+import { createEvaTheme, provideEvaTheme } from '@isawyourei/eva-ui';
+
+const brand = createEvaTheme({ id: 'brand', accent: '#00c8ff' }); // base: 'original' | 'modern' | 'mono'
+
+// app.config.ts
+provideEvaTheme({ default: brand, presets: [brand] });
+// или в рантайме: inject(EvaThemeService).setPreset(brand)
+```
+
+Готовый пример пресета — `EVA_PRESET_CRIMSON` (чёрно-малиновая палитра). Canvas-компоненты (HexField, Waveform, TopoMap)
+перестраивают скин из токенов автоматически.
 
 ## Разработка
 

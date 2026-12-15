@@ -550,7 +550,7 @@ export class EvaTopoMapComponent implements OnInit {
 
   /** Токены темы для скина 3D. */
   private readonly tokens = signal<EvaTokens>(EVA_TOKEN_DEFAULTS);
-  private readonly skin = computed(() => topoSkinFor(this.themeService.theme(), this.tokens()));
+  private readonly skin = computed(() => topoSkinFor(this.themeService.skinTheme(), this.tokens()));
   /** Доступность WebGL2 (проверяется один раз). */
   private readonly webgl2 = topoHasWebgl2();
   /** 3D не поднялось (нет `three`, контекста или он потерян) — остаёмся на 2D. */

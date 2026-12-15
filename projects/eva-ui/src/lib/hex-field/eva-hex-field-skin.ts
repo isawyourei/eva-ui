@@ -1,4 +1,4 @@
-import type { EvaTheme } from '../theme/eva-theme';
+import type { EvaSkinTheme } from '../theme/eva-theme';
 import { darken, lighten, mixRgba, rgbaCss, rgbTriple, type EvaTokens } from '../theme/eva-tokens';
 
 /** Цвета и толщины линий для canvas (canvas не читает CSS). */
@@ -97,9 +97,9 @@ export function buildHexFieldSkin(t: EvaTokens): EvaHexFieldSkin {
 
 /**
  * Скин поля для темы. original / modern / mono — статические значения из React-кита;
- * остальные темы (crimson и пользовательские) строятся из переданных токенов.
+ * пресеты и пользовательские темы (`custom`) строятся из переданных токенов.
  */
-export function hexFieldSkinFor(theme: EvaTheme, tokens: EvaTokens): EvaHexFieldSkin {
+export function hexFieldSkinFor(theme: EvaSkinTheme, tokens: EvaTokens): EvaHexFieldSkin {
   switch (theme) {
     case 'original':
       return ORIGINAL_SKIN;

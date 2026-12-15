@@ -1,5 +1,11 @@
-/** Доступные темы EVA-UI. `crimson` — фирменная палитра REI, остальные — из оригинала. */
-export type EvaTheme = 'crimson' | 'original' | 'modern' | 'mono';
+/** Встроенные темы EVA-UI (структура и палитра из оригинального кита). */
+export type EvaTheme = 'original' | 'modern' | 'mono';
+
+/**
+ * Тема для скинов canvas-компонентов: встроенная или `custom` (любой пресет, собранный из токенов).
+ * Для `custom` скин строится из `--eu-*`, а не берётся из статической таблицы.
+ */
+export type EvaSkinTheme = EvaTheme | 'custom';
 
 /** Описание темы для переключателя в интерфейсе. */
 export interface EvaThemeOption {
@@ -7,18 +13,17 @@ export interface EvaThemeOption {
   readonly label: string;
 }
 
-/** Список тем в порядке показа. */
+/** Список встроенных тем в порядке показа. */
 export const EVA_THEMES: readonly EvaThemeOption[] = [
-  { id: 'crimson', label: 'Crimson' },
   { id: 'original', label: 'Original' },
   { id: 'modern', label: 'Modern' },
   { id: 'mono', label: 'Mono' },
 ];
 
 /** Тема по умолчанию. */
-export const EVA_DEFAULT_THEME: EvaTheme = 'crimson';
+export const EVA_DEFAULT_THEME: EvaTheme = 'original';
 
-/** Проверяет, что строка — допустимый идентификатор темы. */
+/** Проверяет, что строка — идентификатор встроенной темы. */
 export function isEvaTheme(value: unknown): value is EvaTheme {
   return EVA_THEMES.some((t) => t.id === value);
 }

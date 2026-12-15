@@ -25,6 +25,7 @@ import { EvaThemeService } from '../theme/eva-theme.service';
     '[attr.data-theme]': 'dataTheme()',
     '[attr.data-fui]': 'fui() ? "" : null',
     '[class.eva-shell-contents]': 'contents()',
+    '[style]': 'presetVars()',
   },
 })
 export class EvaShellComponent {
@@ -47,6 +48,8 @@ export class EvaShellComponent {
 
   protected readonly dataTheme = computed(() => evaDataTheme(this.themes.theme()));
   protected readonly fui = computed(() => evaIsFui(this.themes.theme()));
+  /** Переменные активного пресета (`--eu-*`); у встроенных тем — `null`. */
+  protected readonly presetVars = computed(() => this.themes.vars());
 
   constructor() {
     effect(() => {
