@@ -3,8 +3,11 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  InjectionToken,
+  OnInit,
   afterNextRender,
   computed,
+  contentChild,
   effect,
   inject,
   input,
@@ -25,9 +28,12 @@ import {
   EvaTopoSpike,
   EvaTopoZone,
   TopoRgb,
+  TopoAsyncSurface,
   TopoSurface,
+  TopoSurfaceMeta,
   TopoTone,
   topoBandIndex,
+  topoIsAsyncSurface,
   topoMarkerPoint,
   topoMixColor,
   topoParseColor,
@@ -38,11 +44,13 @@ import {
   topoZonePolygon,
   TopoResolvedSurface,
 } from './topo-map-model';
+import { EvaDialogComponent } from '../dialog/eva-dialog.component';
 import { EvaSfxService } from '../sfx/eva-sfx.service';
 import { EvaThemeService } from '../theme/eva-theme.service';
 import { EVA_TOKEN_DEFAULTS, observeEvaTokens, readEvaTokens, type EvaTokens } from '../theme/eva-tokens';
 import {
   topoAltToWorld,
+  topoBuildGridSurface,
   topoEffectiveContourLevels,
   topoLayerOffsets,
   topoNormalizeSpikes,
@@ -68,6 +76,26 @@ import {
   type TopoThreeModule,
 } from './topo-map-3d';
 import { topoSkinFor } from './topo-map-skin';
+import { topoAsyncSurfaceKey, topoIsAbortError, topoLoadSurface, type TopoLoadedSurface } from './topo-map-dem';
+import { EvaTopoFullscreenFooterDirective, type EvaTopoFullscreenFooterContext } from './topo-map-fullscreen-footer.directive';
+
+/** Загрузчик асинхронных поверхностей (geo / tiles / heightmap); подменяется в тестах и для своего кэша. */
+export type EvaTopoSurfaceLoader = (surface: TopoAsyncSurface, options: { signal: AbortSignal }) => Promise<TopoLoadedSurface>;
+
+/** DI-токен загрузчика поверхностей; по умолчанию — сетевой `topoLoadSurface`. */
+export const EVA_TOPO_SURFACE_LOADER = new InjectionToken<EvaTopoSurfaceLoader>('EVA_TOPO_SURFACE_LOADER', {
+  providedIn: 'root',
+  factory: (): EvaTopoSurfaceLoader => topoLoadSurface,
+});
+
+/** Загруженные данные асинхронной поверхности, привязанные к ключу входа. */
+interface TopoAsyncTerrain {
+  key: string;
+  data: number[][];
+  range: [number, number];
+  aspect: number;
+  geo: boolean;
+}
 
 /** Шаг квантования пульса выбранного маркера, мс. */
 const PULSE_STEP_MS = 140;
@@ -136,7 +164,7 @@ interface TopoScene {
  */
 @Component({
   selector: 'eva-topo-map',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, EvaDialogComponent],
   template: `
     <ng-template #viewsTpl>
       @if (controls() && activeRenderer() === '3d') {
@@ -171,8 +199,8 @@ interface TopoScene {
       <div class="eu-tm-placeholder" [style.height]="heightCss()" aria-hidden="true"></div>
     }
     <div
+      #root
       class="eu-tm"
-      [class.eu-tm-fs-dialog]="fsOpen()"
       [class.eu-tm--fs]="fsOpen()"
       [attr.data-interactive]="dataInteractive() ? '' : null"
       [attr.data-renderer]="activeRenderer()"
@@ -234,6 +262,15 @@ interface TopoScene {
             (pointerleave)="hovered.set(null)"
             (click)="onClick($event)"
           ></canvas>
+        }
+
+        @if (surfaceStatus() === 'loading') {
+          <div class="eu-tm-status" data-state="loading" role="status" aria-live="polite"><span>LOADING</span></div>
+        } @else if (surfaceStatus() === 'error') {
+          <div class="eu-tm-status" data-state="error" role="alert">
+            <span>SURFACE ERROR</span>
+            <small>{{ surfaceErrorText() }}</small>
+          </div>
         }
 
         @if (!headerSpec() && !heading() && !subtitle() && (fullscreen() || (controls() && activeRenderer() === '3d'))) {
@@ -355,21 +392,39 @@ interface TopoScene {
           <div class="eu-tm-sub" aria-live="polite">{{ c }}</div>
         }
       }
+      @if (fsOpen()) {
+        @if (fullscreenFooter(); as fsf) {
+          <div class="eu-tm-fs-footer">
+            <ng-container *ngTemplateOutlet="fsf.template; context: footerContext" />
+          </div>
+        }
+      }
       @if (footer()) {
         <div class="eu-tm-foot">{{ footer() }}</div>
       }
     </div>
+    @if (fsOpen()) {
+      <eva-dialog
+        class="eu-tm-fs-host"
+        [fullscreen]="true"
+        [heading]="dialogHeading()"
+        closeLabel="Exit fullscreen"
+        (closed)="closeFullscreen()"
+      >
+        <div #fsSlot class="eu-tm-fs-slot"></div>
+      </eva-dialog>
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'eva-topo-map', '(document:keydown.escape)': 'closeFullscreen()' },
+  host: { class: 'eva-topo-map' },
 })
-export class EvaTopoMapComponent {
+export class EvaTopoMapComponent implements OnInit {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly sfx = inject(EvaSfxService);
   private readonly canvasRef = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
 
-  /** Источник рельефа: сетка, матрица, функция или `'flat'`. */
+  /** Источник рельефа: сетка, матрица, процедурная форма, `'flat'` или асинхронный `geo` / `tiles` / `heightmap`. */
   readonly surface = input.required<TopoSurface>();
   /** Сторона сетки расчёта, по умолчанию 96 (24..256). */
   readonly resolution = input(96);
@@ -423,6 +478,11 @@ export class EvaTopoMapComponent {
   readonly renderer = input<TopoRendererMode>('auto');
   /** Пресет камеры (`[(view)]`): 3d, top, low, stack (3D). */
   readonly view = model<TopoViewPreset>('3d');
+  /**
+   * Начальный пресет камеры. Применяется один раз при инициализации, только если `view`
+   * не задан снаружи (остался значением по умолчанию `'3d'`); дальше вид ведёт `view`.
+   */
+  readonly defaultView = input<TopoViewPreset>('3d');
   /** Начальное рысканье камеры в градусах (3D, по умолчанию 22). */
   readonly yaw = input(22);
   /** Тангаж камеры в градусах; перекрывает пресет (3D). */
@@ -445,12 +505,48 @@ export class EvaTopoMapComponent {
   readonly telemetry = input(false);
   /** Подпись внизу карты. */
   readonly footer = input('');
+  /** Поверхность загружена (`geo` / `tiles` / `heightmap`): диапазон высот, размер сетки, источник. */
+  readonly surfaceLoad = output<TopoSurfaceMeta>();
+  /** Загрузка поверхности не удалась (сеть, CORS, декодирование). Отмена устаревшего запроса не считается ошибкой. */
+  readonly surfaceError = output<Error>();
+  /** Подвал полноэкранного режима: `<ng-template evaTopoFullscreenFooter>`; вне fullscreen не создаётся. */
+  protected readonly fullscreenFooter = contentChild(EvaTopoFullscreenFooterDirective);
+  /** Контекст шаблона подвала. */
+  protected readonly footerContext: EvaTopoFullscreenFooterContext = { close: (): void => this.closeFullscreen() };
 
   private readonly themeService = inject(EvaThemeService);
   private readonly stageRef = viewChild<ElementRef<HTMLElement>>('stage');
   private readonly canvas3dRef = viewChild<ElementRef<HTMLCanvasElement>>('canvas3d');
   private readonly calloutRef = viewChild<ElementRef<HTMLElement>>('callout');
   private readonly leaderRef = viewChild<ElementRef<SVGPathElement>>('leader');
+  private readonly rootRef = viewChild<ElementRef<HTMLElement>>('root');
+  private readonly fsSlotRef = viewChild<ElementRef<HTMLElement>>('fsSlot');
+  private readonly surfaceLoader = inject(EVA_TOPO_SURFACE_LOADER);
+
+  /** Асинхронная поверхность из входа или `null`. */
+  private readonly asyncSurface = computed<TopoAsyncSurface | null>(() => {
+    const s = this.surface();
+    return topoIsAsyncSurface(s) ? s : null;
+  });
+  /** Стабильный ключ входа: одинаковые по содержимому объекты не перезапускают загрузку. */
+  private readonly asyncKey = computed<string | null>(() => {
+    const s = this.asyncSurface();
+    return s ? topoAsyncSurfaceKey(s) : null;
+  });
+  private readonly terrain = signal<TopoAsyncTerrain | null>(null);
+  /** Состояние загрузки асинхронной поверхности. */
+  protected readonly surfaceStatus = signal<'idle' | 'loading' | 'error'>('idle');
+  protected readonly surfaceErrorText = signal('');
+  /** Номер запуска загрузки: результат устаревшего запуска отбрасывается. */
+  private loadRun = 0;
+  /** Загруженные данные для текущего входа (иначе `null`: идёт загрузка или вход синхронный). */
+  private readonly loaded = computed<TopoAsyncTerrain | null>(() => {
+    const t = this.terrain();
+    const key = this.asyncKey();
+    return t && key !== null && t.key === key ? t : null;
+  });
+  /** Заголовок диалога полноэкранного режима. */
+  protected readonly dialogHeading = computed<string>(() => this.ariaLabel() || this.heading() || 'Topographic map');
 
   /** Токены темы для скина 3D. */
   private readonly tokens = signal<EvaTokens>(EVA_TOKEN_DEFAULTS);
@@ -482,14 +578,19 @@ export class EvaTopoMapComponent {
   });
 
   /* ---- производные данные 3D ---- */
-  private readonly surface3d = computed<TopoSurface3d>(() =>
-    topoResolveSurface3d(this.surface(), this.elevationRange(), this.markers()),
-  );
+  private readonly surface3d = computed<TopoSurface3d>(() => {
+    const t = this.loaded();
+    if (t) return topoBuildGridSurface(t.data, this.elevationRange() ?? t.range, t.geo ? 25 : 1, t.aspect);
+    return topoResolveSurface3d(this.surface(), this.elevationRange(), this.markers());
+  });
   private readonly halfDims = computed(() => topoPlaneHalfDims(this.surface3d().aspect));
   protected readonly markers3d = computed<TopoMarker3d[]>(() => topoResolveMarkers(this.markers()));
   protected readonly zones3d = computed<TopoZone3d[]>(() => {
     const s = this.surface();
-    const km = typeof s === 'object' && !Array.isArray(s) && s.type === 'custom' ? Math.max(0.5, s.radiusKm ?? 12) : null;
+    const km =
+      typeof s === 'object' && !Array.isArray(s) && (s.type === 'custom' || s.type === 'geo')
+        ? Math.max(0.5, s.radiusKm ?? 12)
+        : null;
     return topoResolveZones(this.zones(), this.showZones(), km);
   });
   protected readonly layers3d = computed(() => this.layers().filter((l) => l.visible !== false));
@@ -585,9 +686,11 @@ export class EvaTopoMapComponent {
   });
 
   /** Сетка высот, пересчитывается при смене источника или разрешения. */
-  private readonly resolved = computed(() =>
-    topoResolveSurface(this.surface(), Math.min(256, Math.max(24, Math.round(this.resolution())))),
-  );
+  private readonly resolved = computed(() => {
+    const n = Math.min(256, Math.max(24, Math.round(this.resolution())));
+    const t = this.loaded();
+    return t ? topoResolveSurface({ type: 'grid', data: t.data, range: t.range }, n) : topoResolveSurface(this.surface(), n);
+  });
 
   /** Маркер, чья подпись показывается: выбранный или наведённый. */
   private readonly activeId = computed<string | null>(() => {
@@ -679,6 +782,60 @@ export class EvaTopoMapComponent {
       if (r) queueMicrotask(() => r.resize());
     });
 
+    // fullscreen: переносим корневой узел карты (вместе с canvas и WebGL-контекстом) в слот диалога
+    effect(() => {
+      const slot = this.fsSlotRef()?.nativeElement;
+      const root = this.rootRef()?.nativeElement;
+      if (!slot || !root || !this.fsOpen()) return;
+      untracked(() => {
+        if (root.parentElement !== slot) slot.appendChild(root);
+        // ResizeObserver рендерера подхватит новый размер сам; кадр позже — подстраховка
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => this.renderer3d()?.resize());
+      });
+    });
+
+    // вход `fullscreen` выключили при открытом диалоге — закрываем
+    effect(() => {
+      if (!this.fullscreen()) untracked(() => this.closeFullscreen());
+    });
+
+    // асинхронная поверхность: загрузка, отмена устаревшего запроса при смене входа
+    effect((onCleanup) => {
+      const key = this.asyncKey();
+      if (key === null) {
+        untracked(() => this.surfaceStatus.set('idle'));
+        return;
+      }
+      const spec = untracked(this.asyncSurface);
+      // на сервере (SSR) сеть и Image недоступны: грузим только в браузере
+      if (!spec || typeof window === 'undefined') return;
+      const ctrl = new AbortController();
+      onCleanup(() => ctrl.abort());
+      const run = ++this.loadRun;
+      untracked(() => {
+        this.surfaceStatus.set('loading');
+        this.surfaceErrorText.set('');
+      });
+      const stale = (): boolean => run !== this.loadRun || ctrl.signal.aborted;
+      Promise.resolve()
+        .then(() => this.surfaceLoader(spec, { signal: ctrl.signal }))
+        .then(
+        (res) => {
+          if (stale()) return;
+          this.terrain.set({ key, data: res.data, range: res.range, aspect: res.aspect, geo: spec.type === 'geo' });
+          this.surfaceStatus.set('idle');
+          this.surfaceLoad.emit(res.meta);
+        },
+        (err: unknown) => {
+          if (stale() || topoIsAbortError(err)) return;
+          const error = err instanceof Error ? err : new Error(String(err));
+          this.surfaceStatus.set('error');
+          this.surfaceErrorText.set(error.message);
+          this.surfaceError.emit(error);
+        },
+      );
+    });
+
     // перерисовка на каждый новый кадр сцены
     effect(() => {
       const sc = this.scene();
@@ -732,6 +889,11 @@ export class EvaTopoMapComponent {
     });
   }
 
+  ngOnInit(): void {
+    const dv = this.defaultView();
+    if (dv !== '3d' && this.view() === '3d') this.view.set(dv);
+  }
+
   /** Процент для ширины полосы индикатора. */
   protected clampPct(progress: number): number {
     return Math.max(0, Math.min(100, progress * 100));
@@ -752,12 +914,23 @@ export class EvaTopoMapComponent {
   /** Открывает и закрывает полноэкранный режим. */
   protected toggleFullscreen(): void {
     this.sfx.play('cut');
-    this.fsOpen.update((v) => !v);
+    if (this.fsOpen()) this.closeFullscreen();
+    else this.fsOpen.set(true);
   }
 
-  /** Esc закрывает полноэкранный режим. */
+  /**
+   * Закрывает полноэкранный режим (кнопка, ✕ и Esc диалога). Корневой узел сначала
+   * возвращается в хост — до уничтожения диалога, иначе он утащил бы canvas за собой.
+   */
   protected closeFullscreen(): void {
-    if (this.fsOpen()) this.fsOpen.set(false);
+    if (!this.fsOpen()) return;
+    const root = this.rootRef()?.nativeElement;
+    const host: HTMLElement = this.host.nativeElement;
+    if (root && root.parentElement !== host) {
+      const dialog = Array.from(host.children).find((c) => c.tagName === 'EVA-DIALOG') ?? null;
+      host.insertBefore(root, dialog);
+    }
+    this.fsOpen.set(false);
   }
 
   protected onHotspotEnter(id: string): void {
@@ -819,7 +992,8 @@ export class EvaTopoMapComponent {
 
   /** Двигает DOM-хотспоты, подписи зон и выноску по проекциям кадра. */
   private applyFrame(f: Topo3dFrame): void {
-    const root: HTMLElement = this.host.nativeElement;
+    // в fullscreen корневой узел переехал в диалог и уже не лежит внутри хоста
+    const root: HTMLElement = this.rootRef()?.nativeElement ?? this.host.nativeElement;
     this.telemetryText.set(topoTelemetryText(f.azm, f.elv));
     const place = (el: HTMLElement, p: { x: number; y: number; visible: boolean } | undefined): void => {
       if (p?.visible) {

@@ -4,16 +4,25 @@ import {
   EvaHexFieldComponent,
   EvaShellComponent,
   EvaThemeService,
+  EvaTopoFullscreenFooterDirective,
   EvaTopoMapComponent,
   EvaWaveformComponent,
   type EvaTheme,
+  type EvaTopoMarker,
   type TopoSurface,
+  type TopoSurfaceMeta,
 } from '@isawyourei/eva-ui';
 
 /** Демо-страница: тема, waveform, hex-field и TopoMap (3D) для визуальной проверки. */
 @Component({
   selector: 'app-demo',
-  imports: [EvaShellComponent, EvaWaveformComponent, EvaHexFieldComponent, EvaTopoMapComponent],
+  imports: [
+    EvaShellComponent,
+    EvaWaveformComponent,
+    EvaHexFieldComponent,
+    EvaTopoMapComponent,
+    EvaTopoFullscreenFooterDirective,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <eva-shell>
@@ -26,6 +35,25 @@ import {
         <eva-waveform title="WAVEFORM" [height]="220" />
         <eva-hex-field title="FIELD ACTIVE" />
         <eva-topo-map [surface]="surface" renderer="3d" [height]="420" heading="TOPO" [autoRotate]="true" />
+        <eva-topo-map
+          [surface]="geoSurface"
+          [markers]="geoMarkers"
+          [height]="420"
+          heading="GEO · MATTERHORN"
+          unit="M"
+          [elevationRuler]="true"
+          [fullscreen]="true"
+          defaultView="low"
+          (surfaceLoad)="geoMeta = $event"
+          (surfaceError)="geoError = $event.message"
+        >
+          <ng-template evaTopoFullscreenFooter let-close="close">
+            <div style="display: flex; justify-content: space-between; padding: 8px 12px; font: 12px monospace">
+              <span>DEM TERRARIUM · {{ geoMeta ? geoMeta.min + '..' + geoMeta.max + ' M' : geoError || 'LOADING' }}</span>
+              <button type="button" (click)="close()">EXIT</button>
+            </div>
+          </ng-template>
+        </eva-topo-map>
       </div>
     </eva-shell>
   `,
@@ -41,6 +69,12 @@ export class DemoComponent {
       { kind: 'caldera', x: 0.4, z: 0.3, radius: 0.35, height: 0.7 },
     ],
   };
+
+  /** Реальный рельеф: DEM-тайлы Terrarium вокруг Маттерхорна (нужна сеть и CORS на тайлах). */
+  protected readonly geoSurface: TopoSurface = { type: 'geo', lat: 45.9763, lng: 7.6586, radiusKm: 8, tiles: 2 };
+  protected readonly geoMarkers: EvaTopoMarker[] = [{ id: 'summit', label: 'Matterhorn', x: 0, z: 0, detail: '4478 M' }];
+  protected geoMeta: TopoSurfaceMeta | null = null;
+  protected geoError = '';
 
   protected set(t: EvaTheme): void {
     this.svc.setTheme(t);

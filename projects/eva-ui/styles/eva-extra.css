@@ -68,6 +68,13 @@
 .eva-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .eva-dialog-body { max-height: calc(100vh - 220px); overflow: auto; margin-bottom: 14px; }
 .eva-dialog-body:empty { display: none; }
+.eu-dialog[data-fullscreen] { inset: 16px; width: auto; max-width: none; transform: none; display: flex; flex-direction: column; }
+.eu-dialog[data-fullscreen] .eu-dialog-inner { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 12px 14px; }
+.eu-dialog[data-fullscreen] .eva-dialog-body { flex: 1 1 auto; min-height: 0; max-height: none; overflow: hidden; margin-bottom: 0; display: flex; flex-direction: column; }
+.eu-dialog[data-fullscreen] .eva-dialog-body:empty { display: flex; }
+.eu-dialog[data-fullscreen] .eu-dialog-actions:empty { display: none; }
+.eu-dialog[data-fullscreen] .eu-dialog-title { margin-bottom: 10px; }
+@media (max-width: 640px) { .eu-dialog[data-fullscreen] { inset: 8px; } }
 .eva-toast-outlet { position: fixed; top: 16px; right: 16px; z-index: 1100; width: min(360px, calc(100vw - 32px)); pointer-events: none; }
 .eva-toast-outlet .eu-toast { pointer-events: auto; }
 

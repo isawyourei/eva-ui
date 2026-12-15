@@ -57,6 +57,8 @@ export {
   type TopoScreenPoint,
 } from './lib/topo-map/topo-map-3d';
 export * from './lib/topo-map/topo-map-skin';
+export * from './lib/topo-map/topo-map-dem';
+export * from './lib/topo-map/topo-map-fullscreen-footer.directive';
 export * from './lib/topo-map/topo-map-terrain';
 export * from './lib/hex-field/eva-hex-field.component';
 export * from './lib/connectors/eva-connectors.component';

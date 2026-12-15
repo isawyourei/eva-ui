@@ -69,8 +69,112 @@ export interface TopoCustomSurface {
   range?: [number, number];
 }
 
-/** Источник рельефа: сетка, матрица, функция или плоскость. */
-export type TopoSurface = TopoGridSurface | TopoCustomSurface | number[][] | 'flat';
+/** Кодировка RGB-пикселей DEM-тайла. */
+export type TopoDemEncoding = 'terrarium' | 'mapbox';
+
+/**
+ * Реальный рельеф Земли: DEM-тайлы (Terrarium / Mapbox) вокруг точки, склеиваются
+ * и ресэмплятся в сетку. Грузится асинхронно по сети через `Image` (нужен CORS на тайлах).
+ */
+export interface TopoGeoSurface {
+  type: 'geo';
+  lat: number;
+  lng: number;
+  /** Полуширина квадрата в км (по умолчанию 12). */
+  radiusKm?: number;
+  /** Желаемое число тайлов на сторону для склейки (1..6). */
+  tiles?: number;
+  /** Явный зум Web Mercator (2..14); иначе подбирается по `radiusKm` и `tiles`. */
+  zoom?: number;
+  /** Шаблон URL тайла с `{z}`, `{x}`, `{y}`; по умолчанию AWS Terrarium. */
+  tileUrl?: string;
+  /** Кодировка пикселей (по умолчанию `terrarium`). */
+  encoding?: TopoDemEncoding;
+}
+
+/** Явный слиппи-тайл Web Mercator для `TopoTilesSurface`. */
+export interface TopoSlippyTile {
+  z: number;
+  x: number;
+  y: number;
+  tileUrl?: string;
+  encoding?: TopoDemEncoding;
+}
+
+/** Источник одного тайла в `TopoTilesSurface`. */
+export type TopoTileSource =
+  | TopoSlippyTile
+  | TopoGeoSurface
+  | TopoCustomSurface
+  | TopoHeightmapSurface
+  | TopoGridSurface
+  | number[][]
+  | ((x: number, z: number) => number);
+
+/** Бесшовная склейка N тайлов (матрица `[row][col]` или плоский массив) в одну поверхность. */
+export interface TopoTilesSurface {
+  type: 'tiles';
+  /** Матрица `[row][col]` (с севера на юг, с запада на восток) или плоский массив. */
+  tiles: TopoTileSource[][] | TopoTileSource[];
+  /** Число столбцов для плоского массива (для слиппи-тайлов выводится по x/y). */
+  cols?: number;
+  /** Физический диапазон [min, max]; по данным, если не задан. */
+  range?: [number, number];
+  /** Разрешение одного тайла до склейки (24..128). */
+  tileResolution?: number;
+  /** Ширина косинусной растушёвки швов в отсчётах (по умолчанию 0). */
+  seamBlend?: number;
+}
+
+/** Карта высот из изображения: оттенки серого либо RGB-кодировка DEM. */
+export interface TopoHeightmapSurface {
+  type: 'heightmap';
+  src: string;
+  /** Физический диапазон для серых карт (по умолчанию [0, 1000]). */
+  range?: [number, number];
+  /** Кодировка пикселей (по умолчанию `grayscale`). */
+  encoding?: 'grayscale' | TopoDemEncoding;
+}
+
+/** Источник рельефа: сетка, матрица, процедурная форма, плоскость или асинхронная загрузка (geo / tiles / heightmap). */
+export type TopoSurface =
+  | TopoGridSurface
+  | TopoCustomSurface
+  | TopoGeoSurface
+  | TopoTilesSurface
+  | TopoHeightmapSurface
+  | number[][]
+  | 'flat';
+
+/** Поверхность, которая грузится асинхронно: `geo`, `tiles` или `heightmap`. */
+export type TopoAsyncSurface = TopoGeoSurface | TopoTilesSurface | TopoHeightmapSurface;
+
+/** Мета загруженной асинхронной поверхности (output `surfaceLoad`). */
+export interface TopoSurfaceMeta {
+  /** Минимальная высота, единицы поверхности. */
+  min: number;
+  /** Максимальная высота. */
+  max: number;
+  /** Число столбцов сетки. */
+  width: number;
+  /** Число строк сетки. */
+  height: number;
+  /** Откуда загружено. */
+  source: 'geo' | 'tiles' | 'heightmap';
+  /** Зум Web Mercator, если источник — `geo`. */
+  zoom?: number;
+  /** Число скачанных тайлов, если источник — `geo`. */
+  tileCount?: number;
+}
+
+/** Тип-страж: поверхность грузится асинхронно и до загрузки не имеет данных. */
+export function topoIsAsyncSurface(surface: TopoSurface): surface is TopoAsyncSurface {
+  return (
+    typeof surface === 'object' &&
+    !Array.isArray(surface) &&
+    (surface.type === 'geo' || surface.type === 'tiles' || surface.type === 'heightmap')
+  );
+}
 
 /** Точка на карте. Координаты в нормированной плоскости. */
 export interface EvaTopoMarker {
@@ -190,7 +294,7 @@ export function topoResolveSurface(surface: TopoSurface, n: number): TopoResolve
   const size = Math.max(2, Math.round(n));
   let cells: number[][];
   let range: [number, number] | undefined;
-  if (surface === 'flat') {
+  if (surface === 'flat' || topoIsAsyncSurface(surface)) {
     cells = Array.from({ length: size }, () => Array.from({ length: size }, () => 0));
   } else if (Array.isArray(surface)) {
     cells = topoResampleGrid(surface, size, size);

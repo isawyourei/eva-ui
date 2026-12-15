@@ -1,11 +1,15 @@
+import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
 /**
  * Модальное окно. Рендерится на месте (внутри `eva-shell`), закрывается по Esc,
  * клику на фон и кнопке ✕ — через событие `closed`. Действия — слот `[evaDialogActions]`.
+ * Фокус удерживается внутри окна (CDK `cdkTrapFocus`) и возвращается на прежний элемент
+ * при закрытии. Режим `fullscreen` растягивает окно почти на весь экран.
  */
 @Component({
   selector: 'eva-dialog',
+  imports: [CdkTrapFocus],
   template: `
     <div class="eu-dialog-backdrop" (click)="closed.emit()" data-testid="modal-backdrop"></div>
     <section
@@ -14,7 +18,10 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
       aria-modal="true"
       [attr.aria-label]="heading()"
       [attr.data-variant]="variant() === 'emergency' ? 'emergency' : null"
-      [style.width]="width()"
+      [attr.data-fullscreen]="fullscreen() ? '' : null"
+      [style.width]="fullscreen() ? null : width()"
+      [cdkTrapFocus]="trapFocus()"
+      [cdkTrapFocusAutoCapture]="trapFocus()"
       data-testid="modal"
     >
       @if (variant() === 'emergency') {
@@ -39,5 +46,9 @@ export class EvaDialogComponent {
   /** CSS-ширина окна, например `40rem`; по умолчанию — из темы. */
   readonly width = input<string | null>(null);
   readonly closeLabel = input<string>('Close');
+  /** Полноэкранный режим: окно занимает экран с отступом, тело тянется по высоте. */
+  readonly fullscreen = input<boolean>(false);
+  /** Удерживать фокус внутри окна и вернуть его при закрытии (по умолчанию да). */
+  readonly trapFocus = input<boolean>(true);
   readonly closed = output<void>();
 }

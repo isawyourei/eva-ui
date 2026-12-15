@@ -14,6 +14,7 @@ import type {
   TopoViewPreset,
   TopoZoneShape,
 } from './topo-map-model';
+import { topoIsAsyncSurface } from './topo-map-model';
 
 /* ---- константы ------------------------------------------------------------ */
 
@@ -188,6 +189,8 @@ export function topoResolveSurface3d(
     return flatSurface3d(explicitRange ?? [0, flatMax]);
   }
   if (Array.isArray(surface)) return topoBuildGridSurface(surface, explicitRange, 1e-4);
+  // асинхронные поверхности компонент подменяет загруженной сеткой; без данных — плоскость
+  if (topoIsAsyncSurface(surface)) return flatSurface3d(explicitRange ?? [0, 500]);
   if (surface.type === 'grid') return topoBuildGridSurface(surface.data, explicitRange ?? surface.range, 1e-4);
   const gen = topoGenerateCustomElevation(surface, 128);
   return topoBuildGridSurface(gen.data, explicitRange ?? gen.range, 15, 1);
