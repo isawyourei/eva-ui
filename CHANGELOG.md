@@ -11,10 +11,13 @@
 - Симуляция синхронизации (`EvaSyncModel`), перетаскивание узлов во Flow.
 - Звуки `EvaSfxService` (по умолчанию выключены).
 - `createEvaTheme()` — своя тема из одного цвета; `provideEvaTheme()`, `EvaThemeService.setPreset()`, пресет `EVA_PRESET_CRIMSON`.
+- Токен `--eu-marker` и параметр `createEvaTheme({ marker })`: цвет маркера TopoMap. Без него маркер на пресетах получает цвет, контрастный к акценту (у Crimson — белый).
+- Демо-сайт со всеми компонентами, редактором темы и таблицей токенов (`projects/demo`), workflow публикации на GitHub Pages.
 
 ### Changed
 - Тема по умолчанию — `original`. Встроенные темы: `original`, `modern`, `mono`.
 - Цвета компонентов и canvas-скинов берутся из токенов `--eu-*`.
+- `--eu-warn` явно задан во всех встроенных темах.
 
 ### Removed
 - Встроенная тема `crimson` (теперь пресет `EVA_PRESET_CRIMSON`).

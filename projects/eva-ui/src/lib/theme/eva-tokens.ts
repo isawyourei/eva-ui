@@ -22,6 +22,8 @@ export interface EvaTokens {
   readonly alert: EvaRgba;
   readonly alertLift: EvaRgba;
   readonly blue: EvaRgba;
+  /** Цвет маркеров на картах; `null`, если тема его не задаёт (тогда скин выводит контрастный к акценту). */
+  readonly marker: EvaRgba | null;
 }
 
 /** Поэлементное сравнение наборов токенов (для `signal({ equal })`, чтобы не пересчитывать скин без изменений). */
@@ -29,12 +31,14 @@ export function equalEvaTokens(a: EvaTokens, b: EvaTokens): boolean {
   return (Object.keys(EVA_TOKEN_VARS) as (keyof EvaTokens)[]).every((key) => {
     const x = a[key];
     const y = b[key];
+    if (x === null || y === null) return x === y;
     return x[0] === y[0] && x[1] === y[1] && x[2] === y[2] && x[3] === y[3];
   });
 }
 
 /** Соответствие ключей `EvaTokens` именам CSS-переменных. */
 export const EVA_TOKEN_VARS: Readonly<Record<keyof EvaTokens, string>> = {
+  marker: '--eu-marker',
   bg: '--eu-bg',
   surface: '--eu-surface',
   surface2: '--eu-surface-2',
@@ -65,6 +69,7 @@ export const EVA_TOKEN_DEFAULTS: EvaTokens = {
   alert: [227, 28, 24, 1],
   alertLift: [74, 7, 0, 1],
   blue: [76, 150, 255, 1],
+  marker: null,
 };
 
 const WHITE: EvaRgba = [255, 255, 255, 1];
@@ -234,11 +239,11 @@ export function rgbTriple(c: EvaRgba): string {
 export function readEvaTokens(el: Element | null): EvaTokens {
   if (!el || typeof getComputedStyle !== 'function') return EVA_TOKEN_DEFAULTS;
   const cs = getComputedStyle(el);
-  const out = {} as Record<keyof EvaTokens, EvaRgba>;
+  const out = {} as Record<keyof EvaTokens, EvaRgba | null>;
   for (const key of Object.keys(EVA_TOKEN_VARS) as (keyof EvaTokens)[]) {
     out[key] = normalizeEvaColor(cs.getPropertyValue(EVA_TOKEN_VARS[key])) ?? EVA_TOKEN_DEFAULTS[key];
   }
-  return out;
+  return out as EvaTokens;
 }
 
 /**

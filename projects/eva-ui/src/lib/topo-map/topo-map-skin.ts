@@ -137,8 +137,40 @@ export function topoRgbaToHex(c: EvaRgba): string {
 }
 
 /**
+ * Контрастный к акценту цвет для маркеров: оттенок повёрнут на 180° (комплементарный),
+ * насыщенность и яркость подняты, чтобы он читался на фоне изолиний акцентного цвета.
+ * Для почти серого акцента поворачивать нечего — берётся светлый оттенок акцента.
+ */
+export function topoContrastColor(accent: EvaRgba): EvaRgba {
+  const r = accent[0] / 255;
+  const g = accent[1] / 255;
+  const b = accent[2] / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  const l = (max + min) / 2;
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  if (s < 0.12) return lighten(accent, 0.55);
+  let h: number;
+  if (max === r) h = ((g - b) / d) % 6;
+  else if (max === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  h = (h * 60 + 360 + 180) % 360;
+  const sat = Math.max(s, 0.75);
+  const lum = Math.min(0.66, Math.max(0.56, l));
+  const c = (1 - Math.abs(2 * lum - 1)) * sat;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = lum - c / 2;
+  const [r1, g1, b1] =
+    h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return [Math.round((r1 + m) * 255), Math.round((g1 + m) * 255), Math.round((b1 + m) * 255), 1];
+}
+
+/**
  * Скин 3D-карты из токенов темы `--eu-*`: фон и «ложе» — смесь `bg` с акцентом,
  * изолинии и рамка — акцент и его оттенки, тона зон — `alert` / `blue` / `mint`.
+ * Тон `amber` (по умолчанию у маркеров) — токен `--eu-marker`, а если он не задан, контрастный к акценту,
+ * чтобы маркер не сливался с рельефом.
  * Подходит для любого пресета и пользовательской темы.
  */
 export function buildTopoSkin(t: EvaTokens): TopoSkin {
@@ -173,7 +205,7 @@ export function buildTopoSkin(t: EvaTokens): TopoSkin {
       grainTint: [grain[0] / 255, grain[1] / 255, grain[2] / 255],
       params: [1.0, 1.0, 0.05, 0.0],
     },
-    tones: { red: hex(alert), blue: hex(blue), yellow: hex(YELLOW), amber: hex(accent), mint: hex(mint) },
+    tones: { red: hex(alert), blue: hex(blue), yellow: hex(YELLOW), amber: hex(t.marker ?? topoContrastColor(accent)), mint: hex(mint) },
   };
 }
 

@@ -260,7 +260,10 @@ describe('topo-map skin', () => {
     expect(fromTokens.tones.red).toBe('#ff6a3d');
     expect(topoSkinFor('original', EVA_TOKEN_DEFAULTS).bg).toBe('#020503');
     expect(topoSkinFor('mono', EVA_TOKEN_DEFAULTS).tones.red).toBe('#ffffff');
+    expect(fromTokens.tones.amber).not.toBe(fromTokens.frame);
     const custom = buildTopoSkin({ ...EVA_TOKEN_DEFAULTS, accent: [0, 200, 255, 1] });
+    expect(custom.tones.amber).not.toBe(custom.carto.linePrimary);
+    expect(buildTopoSkin({ ...EVA_TOKEN_DEFAULTS, marker: [255, 255, 255, 1] }).tones.amber).toBe('#ffffff');
     expect(custom.carto.linePrimary).toBe('#00c8ff');
     for (const v of [custom.bg, custom.floorTint, custom.carto.bedMid, custom.carto.glow]) {
       expect(v).toMatch(/^#[0-9a-f]{6}$/);

@@ -1,2 +1,22 @@
 @import '../../eva-ui/styles/eva-ui.css';
-html, body { margin: 0; min-height: 100%; background: #000; }
+
+html, body { margin: 0; min-height: 100%; background: #000; color-scheme: dark; }
+
+/* Общие вспомогательные классы демо-сайта: цвета — только токены --eu-* (определены на .eu-shell). */
+.sec-title {
+  margin: 0 0 6px;
+  font: 700 38px/1.05 var(--eva-telop), sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--eu-accent);
+}
+.sec-lead { margin: 0 0 22px; max-width: 78ch; font: 400 14px/1.6 var(--eva-mono), monospace; color: var(--eu-muted); }
+.sec-lead code, .d-inline { font-family: var(--eva-mono), monospace; color: var(--eu-accent); }
+.d-stack { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.d-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.d-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.d-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); align-items: start; }
+.d-grid-wide { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: start; }
+.d-out { font: 400 12px/1.4 var(--eva-mono), monospace; color: var(--eu-muted); }
+.d-out b { color: var(--eu-ink); font-weight: 400; }
+.d-stage { position: relative; height: 220px; overflow: hidden; border: 1.5px solid var(--eu-border-soft); background: var(--eu-bg); }

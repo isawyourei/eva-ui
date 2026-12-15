@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input } from '@angular/core';
-import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input } from '@angular/core';
 
 /** Ширина viewBox шестиугольника (правильный плоскоориентированный, 200 × √3·100). */
 export const HEX_W = 200;
@@ -107,7 +106,7 @@ export class EvaEmergencyHexComponent {
   protected readonly up = UP;
   protected readonly down = DOWN;
   /** Зерно как доверенный URL: data URI из константы, иначе Angular заблокирует href. */
-  protected readonly grainUrl: SafeUrl = inject(DomSanitizer).bypassSecurityTrustUrl(GRAIN_URL);
+  protected readonly grainUrl: string = GRAIN_URL;
   protected readonly patternId = `eva-hex-${++uidCounter}-grain`;
   protected readonly h = computed(() => r1((this.size() * HEX_H) / HEX_W));
   protected readonly amount = computed(() => {

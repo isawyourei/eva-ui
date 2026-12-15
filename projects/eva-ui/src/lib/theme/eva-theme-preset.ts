@@ -18,6 +18,7 @@ export type EvaThemeVarName =
   | 'alert-lift'
   | 'blue'
   | 'warn'
+  | 'marker'
   | 'glow'
   | 'alert-glow';
 
@@ -56,6 +57,8 @@ export interface EvaThemeInput {
   readonly blue?: string;
   /** Цвет предупреждения. */
   readonly warn?: string;
+  /** Цвет маркеров на картах; по умолчанию скин берёт цвет, контрастный к акценту. */
+  readonly marker?: string;
   /** Встроенная тема-основа (по умолчанию `original`). */
   readonly base?: EvaTheme;
   /** Точечные переопределения любых токенов (значение — готовая CSS-строка). */
@@ -102,7 +105,7 @@ export function createEvaTheme(input: EvaThemeInput): EvaThemePreset {
   const blue = colorOr(input.blue, DEFAULT_BLUE);
   const warn = colorOr(input.warn, DEFAULT_WARN);
 
-  const computed: Record<EvaThemeVarName, string> = {
+  const computed: Record<Exclude<EvaThemeVarName, 'marker'>, string> = {
     bg: rgbaCss(bg),
     surface: rgbaCss(mixRgba(bg, accent, 0.035)),
     'surface-2': rgbaCss(mixRgba(bg, accent, 0.07)),
@@ -126,6 +129,9 @@ export function createEvaTheme(input: EvaThemeInput): EvaThemePreset {
   for (const [name, value] of Object.entries(computed)) {
     vars[`--eu-${name}`] = input.vars?.[name as EvaThemeVarName] ?? value;
   }
+  // необязательный токен: без него скин карты сам подберёт контрастный к акценту цвет
+  const marker = input.vars?.marker ?? (input.marker ? rgbaCss(colorOr(input.marker, '#ffffff')) : undefined);
+  if (marker) vars['--eu-marker'] = marker;
 
   return { id: input.id, label: input.label ?? input.id, base: input.base ?? 'original', vars };
 }
@@ -141,6 +147,7 @@ export const EVA_PRESET_CRIMSON: EvaThemePreset = createEvaTheme({
   bg: '#050505',
   ink: '#ececf1',
   alert: '#ff6a3d',
+  marker: '#ffffff',
   vars: {
     surface: '#0e0e10',
     'surface-2': '#171717',

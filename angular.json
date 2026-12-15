@@ -75,6 +75,23 @@
             "development": {
               "optimization": false,
               "sourceMap": true
+            },
+            "production": {
+              "optimization": true,
+              "sourceMap": false,
+              "outputHashing": "all",
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "1.5MB",
+                  "maximumError": "3MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "24kB",
+                  "maximumError": "64kB"
+                }
+              ]
             }
           },
           "defaultConfiguration": "development"

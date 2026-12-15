@@ -204,6 +204,7 @@ interface TopoScene {
       [class.eu-tm--fs]="fsOpen()"
       [attr.data-interactive]="dataInteractive() ? '' : null"
       [attr.data-renderer]="activeRenderer()"
+      [style.--tm-marker]="markerColor()"
     >
       @if (headerSpec(); as hd) {
         <div class="eu-tm-head">
@@ -551,6 +552,10 @@ export class EvaTopoMapComponent implements OnInit {
   /** Токены темы для скина 3D. */
   private readonly tokens = signal<EvaTokens>(EVA_TOKEN_DEFAULTS);
   private readonly skin = computed(() => topoSkinFor(this.themeService.skinTheme(), this.tokens()));
+  /** Цвет маркеров тона `amber` у пресетов (контрастный к акценту); у встроенных тем `null`, HUD остаётся как в оригинале. */
+  protected readonly markerColor = computed(() =>
+    this.themeService.skinTheme() === 'custom' ? this.skin().tones.amber : null,
+  );
   /** Доступность WebGL2 (проверяется один раз). */
   private readonly webgl2 = topoHasWebgl2();
   /** 3D не поднялось (нет `three`, контекста или он потерян) — остаёмся на 2D. */
@@ -1196,7 +1201,11 @@ export class EvaTopoMapComponent implements OnInit {
         const p = topoMarkerPoint(m);
         if (!p) continue;
         const [px, py] = toPx(p.x, p.z);
-        const color = this.toneColor(m.tone ?? 'accent', tokens);
+        const markerSkin = this.markerColor();
+        const color =
+          markerSkin && (!m.tone || m.tone === 'amber')
+            ? topoParseColor(markerSkin, tokens.accent)
+            : this.toneColor(m.tone ?? 'accent', tokens);
         markerPx.push({ id: m.id, px, py });
         const isSel = sc.selected === m.id;
         if (isSel) {

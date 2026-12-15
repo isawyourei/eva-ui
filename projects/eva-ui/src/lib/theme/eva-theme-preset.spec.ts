@@ -29,9 +29,16 @@ describe('createEvaTheme', () => {
     expect(() => createEvaTheme({ id: 'x', accent: 'не цвет' })).toThrow();
   });
 
-  it('crimson — обычный пресет с палитрой REI', () => {
+  it('crimson — обычный пресет с палитрой REI и белым маркером', () => {
     expect(EVA_PRESET_CRIMSON.vars['--eu-accent']).toBe('rgba(243, 65, 97, 1)');
     expect(EVA_PRESET_CRIMSON.vars['--eu-surface']).toBe('#0e0e10');
+    expect(EVA_PRESET_CRIMSON.vars['--eu-marker']).toBe('rgba(255, 255, 255, 1)');
+  });
+
+  it('--eu-marker выставляется только если задан marker или vars.marker', () => {
+    expect(createEvaTheme({ id: 'm0', accent: '#00c8ff' }).vars['--eu-marker']).toBeUndefined();
+    expect(createEvaTheme({ id: 'm1', accent: '#00c8ff', marker: '#ff0000' }).vars['--eu-marker']).toBe('rgba(255, 0, 0, 1)');
+    expect(createEvaTheme({ id: 'm2', accent: '#00c8ff', vars: { marker: 'rgb(1, 2, 3)' } }).vars['--eu-marker']).toBe('rgb(1, 2, 3)');
   });
 });
 

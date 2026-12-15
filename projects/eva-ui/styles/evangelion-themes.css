@@ -84,6 +84,7 @@
   --eu-alert: var(--fx-red);
   --eu-alert-lift: var(--fx-ink);
   --eu-blue: var(--fx-blue);
+  --eu-warn: var(--fx-yellow);
   --eu-glow: none;
   --eu-alert-glow: none;
 }
@@ -790,6 +791,7 @@ body:has(.eu-shell[data-fui]) ::selection {
 /* mono carries no hue at all: the second series and the alarm are told apart by weight */
 .eu-shell[data-theme="mono"] {
   --eu-blue: #b4b4b4;
+  --eu-warn: #e9e9e9;
   --eu-glow: none;
   --eu-alert-glow: none;
 }

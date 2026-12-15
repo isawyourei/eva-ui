@@ -56,6 +56,7 @@ body:has(.eva-root) ::selection {
   --eu-blue: #4c96ff;
   --eu-glow: 0 0 12px rgba(240, 135, 36, 0.42);
   --eu-alert-glow: 0 0 14px rgba(227, 28, 24, 0.55);
+  --eu-warn: #d5b465;
 
   min-height: 100dvh;
   background: var(--eu-bg);
