@@ -12,6 +12,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { markBloomCanvasDirty, registerBloomCanvas } from '../post/eva-post-sync';
 import { EvaThemeService } from '../theme/eva-theme.service';
 import {
   EVA_TOKEN_DEFAULTS,
@@ -375,10 +376,13 @@ export class EvaHexFieldComponent {
     };
     document.addEventListener('visibilitychange', onVisibility);
 
+    const unregBloom = registerBloomCanvas(canvas, () => this.draw(performance.now()));
+
     this.draw(performance.now());
     this.startLoop();
 
     destroyRef.onDestroy(() => {
+      unregBloom();
       this.stopLoop();
       document.removeEventListener('visibilitychange', onVisibility);
       unobserveTokens();
@@ -443,6 +447,7 @@ export class EvaHexFieldComponent {
       if (this.lastMode !== 'spread') this.clock = { t: 0, hold: 0, last: 0 };
       this.lastMode = curMode;
       this.drawSpread(ctx, w, h, t, this.spreadReach(now), skin);
+      markBloomCanvasDirty(canvas);
       return;
     }
     this.lastMode = curMode;
@@ -598,6 +603,7 @@ export class EvaHexFieldComponent {
     for (let x = 0; x < w; x += 3) ctx.fillRect(x, 0, 1, h);
     ctx.fillStyle = `rgba(0, 0, 0, ${skin.grille[1]})`;
     for (let y = 0; y < h; y += 3) ctx.fillRect(0, y, w, 1);
+    markBloomCanvasDirty(canvas);
   }
 
   /** Доля покрытия для spread: из `spreadProgress` или из часов (с петлёй, если она включена). */

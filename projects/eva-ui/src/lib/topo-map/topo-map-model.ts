@@ -7,10 +7,18 @@
  * Строка сетки 0 — север (z = −1), столбец 0 — запад (x = −1).
  */
 
+import { topoGenerateCustomElevation } from './topo-map-terrain';
+
 /* ---- типы ----------------------------------------------------------------- */
 
 /** Тон акцента: маркер, зона, пик. */
 export type TopoTone = 'red' | 'blue' | 'yellow' | 'amber' | 'mint';
+/** Пресет камеры 3D: общий вид, сверху, низкий, стопка слоёв. */
+export type TopoViewPreset = '3d' | 'top' | 'low' | 'stack';
+/** Вид плавающего слоя. */
+export type TopoLayerKind = 'heatmap' | 'grid' | 'contours';
+/** Тип процедурной формы рельефа. */
+export type TopoTerrainFeatureKind = 'peak' | 'ridge' | 'caldera' | 'basin' | 'plateau';
 /** Форма маркера (в 2D рисуется ромбом, кольцом или точкой). */
 export type TopoMarkerShape = 'octahedron' | 'diamond' | 'pin' | 'ring';
 /** Форма зоны, если не заданы `points`. */
@@ -25,8 +33,37 @@ export interface TopoGridSurface {
 }
 
 /** Процедурная поверхность: матрица или функция `(x, z) => высота`. */
+/** Процедурная форма рельефа (кальдера, хребет, пик, впадина, плато). */
+export interface TopoTerrainFeature {
+  kind: TopoTerrainFeatureKind;
+  /** Нормированный X в [-1..1]. */
+  x: number;
+  /** Нормированный Z в [-1..1]. */
+  z: number;
+  /** Высота (глубина для basin) в единицах поверхности или 0..1, если <= 1.5. */
+  height: number;
+  /** Радиус основания в нормированной плоскости (по умолчанию 0.35). */
+  radius?: number;
+  /** Угол хребта в градусах. */
+  angle?: number;
+  /** Вытянутость хребта (по умолчанию 2.8). */
+  aspect?: number;
+  /** Ширина кромки кальдеры 0.1..0.8 (по умолчанию 0.32). */
+  rim?: number;
+}
+
 export interface TopoCustomSurface {
   type: 'custom';
+  /** Зерно детерминированного шума (по умолчанию 1). */
+  seed?: number;
+  /** Полуширина участка в км; для перевода `radiusKm` зон (по умолчанию 12). */
+  radiusKm?: number;
+  /** Шероховатость 0..1 (по умолчанию 0.48). */
+  roughness?: number;
+  /** Октавы шума 1..6 (по умолчанию 5). */
+  octaves?: number;
+  /** Декларативные формы рельефа. */
+  features?: TopoTerrainFeature[];
   data?: number[][];
   sample?: (x: number, z: number) => number;
   range?: [number, number];
@@ -47,6 +84,8 @@ export interface EvaTopoMarker {
   z?: number;
   tone?: TopoTone;
   shape?: TopoMarkerShape;
+  /** Смещение над рельефом в единицах поверхности (3D). */
+  altitude?: number;
   /** Закрепляет маркер, если не задано управляемое выделение. */
   locked?: boolean;
 }
@@ -60,6 +99,12 @@ export interface EvaTopoSpike {
   amplitude?: number;
   /** Радиус пятна в нормированной плоскости (по умолчанию 0.24). */
   radius?: number;
+  /** Резкость шпиля: меньше — острее (по умолчанию 0.78, 3D). */
+  sharpness?: number;
+  /** Сопутствующие шпили вокруг основного (по умолчанию true, 3D). */
+  harmonics?: boolean;
+  /** Вертикальная мерная шкала рядом со спайком (по умолчанию true, 3D). */
+  gauge?: boolean;
   tone?: TopoTone;
   label?: string;
 }
@@ -79,6 +124,12 @@ export interface EvaTopoZone {
   z?: number;
   /** Радиус в нормированной плоскости. */
   radius?: number;
+  /** Радиус в км: переводится через `radiusKm` custom-поверхности (3D). */
+  radiusKm?: number;
+  /** Скругление углов полигона `points` в нормированных единицах (по умолчанию 0.02, 3D). */
+  cornerRadius?: number;
+  /** Подсветка по высоте рельефа у границы (по умолчанию true, 3D). */
+  contourAware?: boolean;
   /** Число секторов для `radial` (по умолчанию 12). */
   sectors?: number;
   /** Прозрачность заливки 0..1 (по умолчанию 0.34). */
@@ -157,9 +208,13 @@ export function topoResolveSurface(surface: TopoSurface, n: number): TopoResolve
         return Number.isFinite(v) ? v : 0;
       }),
     );
-  } else {
+  } else if (surface.data) {
     range = surface.range;
-    cells = topoResampleGrid(surface.data ?? [[0]], size, size);
+    cells = topoResampleGrid(surface.data, size, size);
+  } else {
+    const gen = topoGenerateCustomElevation(surface, size);
+    range = gen.range;
+    cells = gen.data;
   }
 
   let min = range?.[0] ?? Infinity;
@@ -288,3 +343,52 @@ export function topoMixColor(a: TopoRgb, b: TopoRgb, t: number): TopoRgb {
 
 /** CSS-строка `rgba(...)` из цвета и прозрачности. */
 export const topoRgba = (c: TopoRgb, alpha = 1): string => `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${alpha})`;
+
+/** Плавающий слой над рельефом (только 3D). */
+export interface EvaTopoLayer {
+  id: string;
+  kind: TopoLayerKind;
+  /** Подпись в легенде слоёв. */
+  label?: string;
+  /** Собственная поверхность слоя; по умолчанию базовая. */
+  surface?: TopoSurface;
+  /** Явная высота слоя; иначе раскладывается автоматически. */
+  offsetY?: number;
+  /** Рельеф слоя (0 — плоский лист). */
+  relief?: number;
+  /** Наклон вокруг оси X в градусах. */
+  tilt?: number;
+  /** Масштаб слоя (1.0, у grid — 0.9). */
+  scale?: number;
+  /** Число делений: сетка (grid) или полос (heatmap / contours). */
+  density?: number;
+  /** Прозрачность 0..1. */
+  opacity?: number;
+  tone?: TopoTone;
+  /** Цвет CSS-hex, перекрывает тон. */
+  color?: string;
+  /** Видимость без удаления из массива (по умолчанию true). */
+  visible?: boolean;
+}
+
+/** Строка телеметрии в левом нижнем углу. */
+export interface EvaTopoReadout {
+  label: string;
+  value: string;
+  /** Доля 0..1 для полосы. */
+  progress?: number;
+  tone?: TopoTone;
+}
+
+/** Заголовок над картой. */
+export interface EvaTopoHeader {
+  title?: string;
+  /** Японская строка заголовка. */
+  jp?: string;
+  subtitle?: string;
+  badge?: string;
+  badgeTone?: TopoTone;
+}
+
+/** Режим рендера карты. */
+export type TopoRendererMode = 'auto' | '2d' | '3d';

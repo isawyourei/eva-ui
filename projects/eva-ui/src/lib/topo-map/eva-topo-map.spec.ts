@@ -47,3 +47,31 @@ describe('eva-topo-map', () => {
     expect(topoBandIndex(2.5, 0, 10, 99, 2.5)).toBe(1);
   });
 });
+
+describe('eva-topo-map: выбор рендерера', () => {
+  beforeEach(() => {
+    vi.stubGlobal('ResizeObserver', class {
+      observe(): void {}
+      unobserve(): void {}
+      disconnect(): void {}
+    });
+    HTMLCanvasElement.prototype.getContext = (): null => null;
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('в jsdom нет WebGL2: auto и 3d остаются на 2D canvas с data-bloom', async () => {
+    for (const mode of ['auto', '3d'] as const) {
+      const f = TestBed.createComponent(EvaTopoMapComponent);
+      f.componentRef.setInput('surface', 'flat');
+      f.componentRef.setInput('renderer', mode);
+      f.detectChanges();
+      await f.whenStable();
+      const el = f.nativeElement as HTMLElement;
+      expect(f.componentInstance.activeRenderer()).toBe('2d');
+      expect(el.querySelector('.eu-tm')?.getAttribute('data-renderer')).toBe('2d');
+      expect(el.querySelector('canvas')).not.toBeNull();
+      f.destroy();
+    }
+  });
+});

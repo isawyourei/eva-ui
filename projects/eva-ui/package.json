@@ -15,7 +15,13 @@
     "@angular/common": "^22.3.0",
     "@angular/core": "^22.3.0",
     "@angular/forms": "^22.3.0",
-    "@angular/cdk": "^22.3.0"
+    "@angular/cdk": "^22.3.0",
+    "three": ">=0.170.0"
+  },
+  "peerDependenciesMeta": {
+    "three": {
+      "optional": true
+    }
   },
   "sideEffects": false,
   "exports": {

@@ -14,7 +14,13 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import {
+  EvaTopoHeader,
+  EvaTopoLayer,
+  EvaTopoReadout,
+  TopoRendererMode,
+  TopoViewPreset,
   EvaTopoMarker,
   EvaTopoSpike,
   EvaTopoZone,
@@ -33,6 +39,35 @@ import {
   TopoResolvedSurface,
 } from './topo-map-model';
 import { EvaSfxService } from '../sfx/eva-sfx.service';
+import { EvaThemeService } from '../theme/eva-theme.service';
+import { EVA_TOKEN_DEFAULTS, observeEvaTokens, readEvaTokens, type EvaTokens } from '../theme/eva-tokens';
+import {
+  topoAltToWorld,
+  topoEffectiveContourLevels,
+  topoLayerOffsets,
+  topoNormalizeSpikes,
+  topoNormalizedWaterLevel,
+  topoPlaneHalfDims,
+  topoResolveMarkers,
+  topoResolveSurface3d,
+  topoResolveZones,
+  topoRulerTicks,
+  topoTelemetryText,
+  topoTerrainPeaks,
+  type TopoMarker3d,
+  type TopoSurface3d,
+  type TopoZone3d,
+} from './topo-map-3d-model';
+import {
+  createTopoMap3d,
+  loadTopoThree,
+  topoHasWebgl2,
+  type Topo3dFrame,
+  type Topo3dScene,
+  type TopoMap3d,
+  type TopoThreeModule,
+} from './topo-map-3d';
+import { topoSkinFor } from './topo-map-skin';
 
 /** Шаг квантования пульса выбранного маркера, мс. */
 const PULSE_STEP_MS = 140;
@@ -101,9 +136,70 @@ interface TopoScene {
  */
 @Component({
   selector: 'eva-topo-map',
+  imports: [NgTemplateOutlet],
   template: `
-    <div class="eu-tm" [attr.data-interactive]="interactive() ? '' : null">
-      @if (heading() || subtitle()) {
+    <ng-template #viewsTpl>
+      @if (controls() && activeRenderer() === '3d') {
+        <div class="eu-tm-views" role="group" aria-label="Camera angle">
+          @for (v of viewOptions(); track v.id) {
+            <button type="button" class="eu-tm-view-btn" [attr.aria-pressed]="view() === v.id" (click)="pickView(v.id)">
+              {{ v.label }}
+            </button>
+          }
+        </div>
+        @if (interactive()) {
+          <div class="eu-tm-views" role="group" aria-label="Zoom">
+            <button type="button" class="eu-tm-view-btn" aria-label="Zoom out" title="Zoom out (scroll after click, or Ctrl+scroll)" style="padding: 6px 8px" (click)="zoomBy(1.22)">−</button>
+            <button type="button" class="eu-tm-view-btn" aria-label="Zoom in" title="Zoom in (scroll after click, or Ctrl+scroll)" style="padding: 6px 8px" (click)="zoomBy(0.82)">+</button>
+          </div>
+        }
+      }
+      @if (fullscreen()) {
+        <button
+          type="button"
+          class="eu-tm-fs-btn"
+          [attr.aria-label]="fsOpen() ? 'Exit fullscreen' : 'Open fullscreen'"
+          [attr.title]="fsOpen() ? 'Exit fullscreen (Esc)' : 'Open fullscreen'"
+          (click)="toggleFullscreen()"
+        >
+          {{ fsOpen() ? '⤡' : '⤢' }}
+        </button>
+      }
+    </ng-template>
+
+    @if (fsOpen()) {
+      <div class="eu-tm-placeholder" [style.height]="heightCss()" aria-hidden="true"></div>
+    }
+    <div
+      class="eu-tm"
+      [class.eu-tm-fs-dialog]="fsOpen()"
+      [class.eu-tm--fs]="fsOpen()"
+      [attr.data-interactive]="dataInteractive() ? '' : null"
+      [attr.data-renderer]="activeRenderer()"
+    >
+      @if (headerSpec(); as hd) {
+        <div class="eu-tm-head">
+          <div class="eu-tm-title-wrap">
+            @if (hd.jp) {
+              <span class="eu-tm-jp">{{ hd.jp }}</span>
+            }
+            <div class="eu-tm-title-stack">
+              @if (hd.title) {
+                <span class="eu-tm-title">{{ hd.title }}</span>
+              }
+              @if (hd.subtitle) {
+                <span class="eu-tm-sub">{{ hd.subtitle }}</span>
+              }
+            </div>
+          </div>
+          <div class="eu-tm-head-right">
+            <ng-container *ngTemplateOutlet="viewsTpl" />
+            @if (hd.badge) {
+              <span class="eu-tm-badge" [attr.data-tone]="hd.badgeTone ?? 'red'">{{ hd.badge }}</span>
+            }
+          </div>
+        </div>
+      } @else if (heading() || subtitle()) {
         <div class="eu-tm-head">
           <div class="eu-tm-title-wrap">
             <div class="eu-tm-title-stack">
@@ -115,27 +211,157 @@ interface TopoScene {
               }
             </div>
           </div>
+          <div class="eu-tm-head-right"><ng-container *ngTemplateOutlet="viewsTpl" /></div>
         </div>
       }
-      <div class="eu-tm-stage" [style.height]="heightCss()">
-        <canvas
-          #canvas
-          class="eu-tm-canvas"
-          role="img"
-          [attr.aria-label]="ariaLabel() || 'Topographic map'"
-          style="display: block; width: 100%; height: 100%"
-          (pointermove)="onMove($event)"
-          (pointerleave)="hovered.set(null)"
-          (click)="onClick($event)"
-        ></canvas>
+      <div class="eu-tm-stage" #stage [style.height]="fsOpen() ? null : heightCss()">
+        @if (activeRenderer() === '3d') {
+          <canvas
+            #canvas3d
+            class="eu-tm-canvas"
+            data-bloom
+            role="img"
+            [attr.aria-label]="ariaLabel() || '3D topographic elevation map'"
+          ></canvas>
+        } @else {
+          <canvas
+            #canvas
+            class="eu-tm-canvas"
+            role="img"
+            [attr.aria-label]="ariaLabel() || 'Topographic map'"
+            style="display: block; width: 100%; height: 100%"
+            (pointermove)="onMove($event)"
+            (pointerleave)="hovered.set(null)"
+            (click)="onClick($event)"
+          ></canvas>
+        }
+
+        @if (!headerSpec() && !heading() && !subtitle() && (fullscreen() || (controls() && activeRenderer() === '3d'))) {
+          <div class="eu-tm-floating-views" role="group" aria-label="Viewport controls">
+            <ng-container *ngTemplateOutlet="viewsTpl" />
+          </div>
+        }
+
+        @if (activeRenderer() === '3d') {
+          <div class="eu-tm-hud">
+            <svg class="eu-tm-leader-svg" aria-hidden="true">
+              <path #leader class="eu-tm-leader-path" [attr.data-tone]="displayed()?.tone ?? 'red'" style="opacity: 0"></path>
+            </svg>
+            @if (showLabels()) {
+              @for (z of zones3d(); track z.key) {
+                @if (z.label) {
+                  <span
+                    class="eu-tm-route-tag"
+                    [attr.data-key]="z.key"
+                    [attr.data-tone]="z.tone ?? 'red'"
+                    [style.color]="z.color ?? null"
+                    style="opacity: 0"
+                    >{{ z.label }}</span
+                  >
+                }
+              }
+              @if (labeledLayers().length > 0) {
+                <div class="eu-tm-layer-legend" aria-label="Active layers">
+                  @for (l of labeledLayers(); track l.id) {
+                    <div class="eu-tm-layer-item" [attr.data-tone]="l.tone ?? (l.kind === 'heatmap' ? 'amber' : 'mint')">
+                      <span class="eu-tm-layer-swatch" [style.background]="l.color ?? null" aria-hidden="true"></span>
+                      <span>{{ l.label }}</span>
+                    </div>
+                  }
+                </div>
+              }
+            }
+            @if (showMarkers()) {
+              @for (m of markers3d(); track m.id) {
+                <button
+                  type="button"
+                  class="eu-tm-hotspot"
+                  style="opacity: 0"
+                  [attr.data-id]="m.id"
+                  [attr.data-locked]="m.id === selectedMarkerId() ? '' : null"
+                  [attr.data-hover]="m.id === displayedId() && m.id !== selectedMarkerId() ? '' : null"
+                  [attr.data-tone]="m.tone ?? 'amber'"
+                  [attr.aria-pressed]="m.id === selectedMarkerId()"
+                  [attr.aria-label]="m.label + ', coordinates ' + m.px.toFixed(2) + ', ' + m.pz.toFixed(2)"
+                  (pointerenter)="onHotspotEnter(m.id)"
+                  (pointerleave)="onHotspotLeave(m.id)"
+                  (focus)="onHotspotEnter(m.id)"
+                  (blur)="onHotspotLeave(m.id)"
+                  (click)="onHotspotClick($event, m.id)"
+                >
+                  @if (m.id === displayedId()) {
+                    <span class="eu-tm-brackets" aria-hidden="true"></span>
+                  }
+                </button>
+              }
+            }
+            <div
+              #callout
+              class="eu-tm-callout"
+              [attr.data-tone]="displayed()?.tone ?? 'red'"
+              [attr.data-pinned]="displayed() && displayed()?.id === selectedMarkerId() ? '' : null"
+              role="status"
+              aria-live="polite"
+              style="opacity: 0"
+            >
+              @if (displayed(); as d) {
+                <div class="eu-tm-callout-head">
+                  <span class="eu-tm-callout-name">{{ d.label }}</span>
+                  @if (d.id === selectedMarkerId()) {
+                    <span class="eu-tm-callout-tag">PINNED</span>
+                  }
+                </div>
+                <div class="eu-tm-callout-meta">{{ metaLine() }}</div>
+                @if (d.detail) {
+                  <div class="eu-tm-callout-detail">{{ d.detail }}</div>
+                }
+              }
+            </div>
+            @if (elevationRuler()) {
+              <div class="eu-tm-ruler" aria-hidden="true">
+                @for (t of rulerTicks(); track $index) {
+                  <div class="eu-tm-ruler-tick"><span class="eu-tm-ruler-bar"></span><span class="eu-tm-ruler-val">{{ t }}</span></div>
+                }
+              </div>
+            }
+            @if (readouts().length > 0) {
+              <div class="eu-tm-readouts">
+                @for (r of readouts(); track r.label) {
+                  <div class="eu-tm-readout-row" [attr.data-tone]="r.tone ?? null">
+                    <span class="eu-tm-readout-k">{{ r.label }}</span>
+                    <span class="eu-tm-readout-v">{{ r.value }}</span>
+                    @if (r.progress !== undefined) {
+                      <span class="eu-tm-readout-bar" aria-hidden="true"
+                        ><i [style.width.%]="clampPct(r.progress)"></i
+                      ></span>
+                    }
+                  </div>
+                }
+              </div>
+            }
+            @if (telemetry()) {
+              <div class="eu-tm-telemetry">
+                <span>{{ telemetryText() }}</span>
+                @if (layers3d().length > 0) {
+                  <span> · {{ layers3d().length + 1 }} LAYERS</span>
+                }
+              </div>
+            }
+          </div>
+        }
       </div>
-      @if (caption(); as c) {
-        <div class="eu-tm-sub" aria-live="polite">{{ c }}</div>
+      @if (activeRenderer() === '2d') {
+        @if (caption(); as c) {
+          <div class="eu-tm-sub" aria-live="polite">{{ c }}</div>
+        }
+      }
+      @if (footer()) {
+        <div class="eu-tm-foot">{{ footer() }}</div>
       }
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'eva-topo-map' },
+  host: { class: 'eva-topo-map', '(document:keydown.escape)': 'closeFullscreen()' },
 })
 export class EvaTopoMapComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -185,8 +411,163 @@ export class EvaTopoMapComponent {
   readonly ariaLabel = input('');
   /** Пульс выбранного маркера (true по умолчанию). */
   readonly animate = input(true);
-  /** Интерактив (наведение и клик). */
-  readonly interactive = computed(() => this.tooltip() !== false);
+  /** Физическая шкала высот [min, max]; по данным, если не задана (3D). */
+  readonly elevationRange = input<[number, number] | undefined>(undefined);
+  /** Вертикальное преувеличение рельефа (3D, по умолчанию 1). */
+  readonly relief = input(1);
+  /** Плавающие слои над рельефом (3D). */
+  readonly layers = input<EvaTopoLayer[]>([]);
+  /** Минимальный зазор между слоями в мировых единицах (3D, по умолчанию 1.45). */
+  readonly layerGap = input(1.45);
+  /** Режим рендера: `auto` — 3D, если есть WebGL2 и `three`, иначе 2D; `2d` / `3d`. */
+  readonly renderer = input<TopoRendererMode>('auto');
+  /** Пресет камеры (`[(view)]`): 3d, top, low, stack (3D). */
+  readonly view = model<TopoViewPreset>('3d');
+  /** Начальное рысканье камеры в градусах (3D, по умолчанию 22). */
+  readonly yaw = input(22);
+  /** Тангаж камеры в градусах; перекрывает пресет (3D). */
+  readonly pitch = input<number | undefined>(undefined);
+  /** Автовращение: `true` — 4°/с, число — своя скорость (3D). Не крутится при reduced-motion. */
+  readonly autoRotate = input<boolean | number>(false);
+  /** Управление камерой: орбита, Shift/ПКМ-пан, Ctrl/Cmd+колесо (3D, по умолчанию true). */
+  readonly interactive = input(true);
+  /** Расширенный заголовок: подзаголовок, японская строка, значок; `false` — скрыт. */
+  readonly header = input<false | EvaTopoHeader>(false);
+  /** Кнопки пресетов вида и зума (3D, по умолчанию true). */
+  readonly controls = input(true);
+  /** Кнопка полноэкранного режима (по умолчанию false). */
+  readonly fullscreen = input(false);
+  /** Вертикальная линейка высот у правого края (3D). */
+  readonly elevationRuler = input(false);
+  /** Компактные индикаторы слева снизу (3D). */
+  readonly readouts = input<EvaTopoReadout[]>([]);
+  /** Строка азимута и возвышения камеры (3D). */
+  readonly telemetry = input(false);
+  /** Подпись внизу карты. */
+  readonly footer = input('');
+
+  private readonly themeService = inject(EvaThemeService);
+  private readonly stageRef = viewChild<ElementRef<HTMLElement>>('stage');
+  private readonly canvas3dRef = viewChild<ElementRef<HTMLCanvasElement>>('canvas3d');
+  private readonly calloutRef = viewChild<ElementRef<HTMLElement>>('callout');
+  private readonly leaderRef = viewChild<ElementRef<SVGPathElement>>('leader');
+
+  /** Токены темы для скина 3D. */
+  private readonly tokens = signal<EvaTokens>(EVA_TOKEN_DEFAULTS);
+  private readonly skin = computed(() => topoSkinFor(this.themeService.theme(), this.tokens()));
+  /** Доступность WebGL2 (проверяется один раз). */
+  private readonly webgl2 = topoHasWebgl2();
+  /** 3D не поднялось (нет `three`, контекста или он потерян) — остаёмся на 2D. */
+  private readonly failed3d = signal(false);
+  /** Активный рендерер: 3D только если запрошен, WebGL2 доступен и three загрузился. */
+  readonly activeRenderer = computed<'2d' | '3d'>(() =>
+    this.renderer() !== '2d' && this.webgl2 && !this.failed3d() ? '3d' : '2d',
+  );
+  /** Режим полного экрана. */
+  protected readonly fsOpen = signal(false);
+  private readonly renderer3d = signal<TopoMap3d | null>(null);
+  protected readonly telemetryText = signal('');
+
+  protected readonly dataInteractive = computed(() =>
+    this.activeRenderer() === '3d' ? this.interactive() : this.tooltip() !== false,
+  );
+  protected readonly headerSpec = computed<EvaTopoHeader | null>(() => this.header() || null);
+  protected readonly viewOptions = computed<{ id: TopoViewPreset; label: string }[]>(() => {
+    const base: { id: TopoViewPreset; label: string }[] = [
+      { id: '3d', label: '3D' },
+      { id: 'top', label: 'TOP' },
+      { id: 'low', label: 'LOW' },
+    ];
+    return this.layers3d().length > 0 ? [...base, { id: 'stack', label: 'STACK' }] : base;
+  });
+
+  /* ---- производные данные 3D ---- */
+  private readonly surface3d = computed<TopoSurface3d>(() =>
+    topoResolveSurface3d(this.surface(), this.elevationRange(), this.markers()),
+  );
+  private readonly halfDims = computed(() => topoPlaneHalfDims(this.surface3d().aspect));
+  protected readonly markers3d = computed<TopoMarker3d[]>(() => topoResolveMarkers(this.markers()));
+  protected readonly zones3d = computed<TopoZone3d[]>(() => {
+    const s = this.surface();
+    const km = typeof s === 'object' && !Array.isArray(s) && s.type === 'custom' ? Math.max(0.5, s.radiusKm ?? 12) : null;
+    return topoResolveZones(this.zones(), this.showZones(), km);
+  });
+  protected readonly layers3d = computed(() => this.layers().filter((l) => l.visible !== false));
+  protected readonly labeledLayers = computed(() => this.layers3d().filter((l) => Boolean(l.label)));
+  private readonly spikes3d = computed(() => topoNormalizeSpikes(this.spikes(), this.halfDims()[0], this.halfDims()[1]));
+  private readonly elevSpan = computed(() => Math.max(1, this.surface3d().range[1] - this.surface3d().range[0]));
+  /** Поверхности слоёв: собственные или базовая (отдельный computed, чтобы не пересобирать слои на каждый hover). */
+  private readonly layerSurfaces = computed<TopoSurface3d[]>(() => {
+    const base = this.surface3d();
+    return this.layers3d().map((l) => (l.surface ? topoResolveSurface3d(l.surface) : base));
+  });
+  private readonly layerPlan = computed(() => {
+    const surf = this.surface3d();
+    const [hw, hd] = this.halfDims();
+    const peaks = topoTerrainPeaks(surf, this.relief(), this.spikes3d(), hw, hd);
+    return topoLayerOffsets(this.layers3d(), { ...peaks, layerGap: this.layerGap(), isFlat: surf.isFlat });
+  });
+  protected readonly rulerTicks = computed(() => topoRulerTicks(this.surface3d().range[1], this.elevSpan(), this.unit()));
+
+  /** Маркер, чья подсказка показана в 3D: наведённый (hover) или выбранный. */
+  protected readonly displayedId = computed<string | null>(() => {
+    if (!this.showMarkers() || this.tooltip() === false) return null;
+    const hov = this.hovered();
+    if (this.tooltip() === 'hover' && hov && this.markers3d().some((m) => m.id === hov)) return hov;
+    return this.selectedMarkerId();
+  });
+  protected readonly displayed = computed<TopoMarker3d | null>(
+    () => this.markers3d().find((m) => m.id === this.displayedId()) ?? null,
+  );
+  /** Вторая строка подсказки 3D: сетка и высота. */
+  protected readonly metaLine = computed<string>(() => {
+    const m = this.displayed();
+    if (!m) return '';
+    const surf = this.surface3d();
+    const sign = (v: number): string => (v >= 0 ? '+' : '') + v.toFixed(2);
+    const grid = `${sign(m.px)}, ${sign(m.pz)}`;
+    const alt = Math.round(m.altitude ?? 0);
+    if (surf.isFlat) return `GRID ${grid} · ALT ${alt >= 0 ? '+' : ''}${alt}${this.unit()}`;
+    return `GRID ${grid} · VAL ${Math.round(surf.valueAt(m.px, m.pz)).toLocaleString('en-US')}${this.unit()}`;
+  });
+
+  private readonly scene3d = computed<Topo3dScene>(() => {
+    const surface = this.surface3d();
+    const [halfW, halfD] = this.halfDims();
+    const plan = this.layerPlan();
+    const layers = this.layers3d();
+    const span = this.elevSpan();
+    const rel = this.relief();
+    const ar = this.autoRotate();
+    return {
+      surface,
+      halfW,
+      halfD,
+      relief: rel,
+      resolution: Math.round(this.resolution() * 2),
+      contourLevels: topoEffectiveContourLevels(span, this.contourLevels(), this.step()),
+      waterLevel: topoNormalizedWaterLevel(this.waterLevel(), surface.isFlat, surface.range[0], span),
+      frame: this.frame(),
+      skin: this.skin(),
+      spikes: this.spikes3d(),
+      zones: this.zones3d(),
+      markers: this.markers3d(),
+      showMarkers: this.showMarkers(),
+      layers,
+      layerSurfaces: this.layerSurfaces(),
+      layerOffsets: plan.offsets,
+      topLayerCeiling: plan.topLayerCeiling,
+      altToWorld: (alt: number): number => topoAltToWorld(alt, span, rel),
+      pinnedMarkerId: this.selectedMarkerId(),
+      displayedMarkerId: this.displayedId(),
+      view: this.view(),
+      yawDeg: this.yaw(),
+      pitchDeg: this.pitch(),
+      autoRotate: ar === true ? 4 : typeof ar === 'number' ? ar : 0,
+      interactive: this.interactive(),
+    };
+  });
+
 
   /** Наведённый маркер. */
   protected readonly hovered = signal<string | null>(null);
@@ -267,6 +648,37 @@ export class EvaTopoMapComponent {
       this.destroyRef.onDestroy(() => ro.disconnect());
     });
 
+    // токены темы для скина 3D
+    afterNextRender(() => {
+      const el: HTMLElement = this.host.nativeElement;
+      this.tokens.set(readEvaTokens(el));
+      const off = observeEvaTokens(el, () => this.tokens.set(readEvaTokens(el)));
+      this.destroyRef.onDestroy(off);
+    });
+
+    // жизненный цикл 3D: появился canvas — поднимаем рендерер, пропал — освобождаем
+    effect((onCleanup) => {
+      const canvas = this.canvas3dRef()?.nativeElement;
+      const stage = this.stageRef()?.nativeElement;
+      if (!canvas || !stage || this.activeRenderer() !== '3d') return;
+      const stop = untracked(() => this.start3d(canvas, stage));
+      onCleanup(stop);
+    });
+
+    // сцена -> рендерер
+    effect(() => {
+      const r = this.renderer3d();
+      const sc = this.scene3d();
+      if (r) untracked(() => r.update(sc));
+    });
+
+    // полноэкранный режим меняет размер стейджа
+    effect(() => {
+      this.fsOpen();
+      const r = this.renderer3d();
+      if (r) queueMicrotask(() => r.resize());
+    });
+
     // перерисовка на каждый новый кадр сцены
     effect(() => {
       const sc = this.scene();
@@ -320,6 +732,148 @@ export class EvaTopoMapComponent {
     });
   }
 
+  /** Процент для ширины полосы индикатора. */
+  protected clampPct(progress: number): number {
+    return Math.max(0, Math.min(100, progress * 100));
+  }
+
+  /** Выбор пресета вида. */
+  protected pickView(v: TopoViewPreset): void {
+    this.sfx.play('cut');
+    this.view.set(v);
+  }
+
+  /** Зум кнопками ± (множитель дистанции). */
+  protected zoomBy(factor: number): void {
+    this.sfx.play('click');
+    this.renderer3d()?.zoomBy(factor);
+  }
+
+  /** Открывает и закрывает полноэкранный режим. */
+  protected toggleFullscreen(): void {
+    this.sfx.play('cut');
+    this.fsOpen.update((v) => !v);
+  }
+
+  /** Esc закрывает полноэкранный режим. */
+  protected closeFullscreen(): void {
+    if (this.fsOpen()) this.fsOpen.set(false);
+  }
+
+  protected onHotspotEnter(id: string): void {
+    if (this.tooltip() === 'hover') this.hovered.set(id);
+  }
+
+  protected onHotspotLeave(id: string): void {
+    if (this.tooltip() === 'hover' && this.hovered() === id) this.hovered.set(null);
+  }
+
+  /** Клик по хотспоту маркера: закрепляет или снимает выбор. */
+  protected onHotspotClick(e: Event, id: string): void {
+    e.stopPropagation();
+    if (this.tooltip() === false) return;
+    this.setSelected(this.selectedMarkerId() === id ? null : id);
+  }
+
+  /** Единая точка смены выбора (звук, модель, событие). */
+  private setSelected(next: string | null): void {
+    this.sfx.play(next ? 'select' : 'click');
+    this.selectedMarkerId.set(next);
+    this.selectMarker.emit(next);
+  }
+
+  /** Поднимает 3D-рендерер на canvas: three грузится лениво, ошибки — откат на 2D. */
+  private start3d(canvas: HTMLCanvasElement, stage: HTMLElement): () => void {
+    let cancelled = false;
+    let instance: TopoMap3d | null = null;
+    void loadTopoThree().then((three: TopoThreeModule | null) => {
+      if (cancelled) return;
+      if (!three) {
+        this.failed3d.set(true);
+        return;
+      }
+      try {
+        instance = createTopoMap3d(three, {
+          canvas,
+          stage,
+          handlers: {
+            onFrame: (f) => this.applyFrame(f),
+            onBackgroundClick: () => {
+              if (this.selectedMarkerId() !== null) this.setSelected(null);
+            },
+            onContextLost: () => this.failed3d.set(true),
+          },
+        });
+        this.renderer3d.set(instance);
+      } catch {
+        this.failed3d.set(true);
+      }
+    });
+    return () => {
+      cancelled = true;
+      this.renderer3d.set(null);
+      instance?.dispose();
+      instance = null;
+    };
+  }
+
+  /** Двигает DOM-хотспоты, подписи зон и выноску по проекциям кадра. */
+  private applyFrame(f: Topo3dFrame): void {
+    const root: HTMLElement = this.host.nativeElement;
+    this.telemetryText.set(topoTelemetryText(f.azm, f.elv));
+    const place = (el: HTMLElement, p: { x: number; y: number; visible: boolean } | undefined): void => {
+      if (p?.visible) {
+        el.style.opacity = '1';
+        el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      } else {
+        el.style.opacity = '0';
+      }
+    };
+    root.querySelectorAll<HTMLElement>('.eu-tm-hotspot[data-id]').forEach((el) => {
+      place(el, f.markers.get(el.dataset['id'] ?? ''));
+    });
+    const labels = this.showLabels();
+    root.querySelectorAll<HTMLElement>('.eu-tm-route-tag[data-key]').forEach((el) => {
+      place(el, labels ? f.zoneLabels.get(el.dataset['key'] ?? '') : undefined);
+    });
+
+    const callout = this.calloutRef()?.nativeElement;
+    const leader = this.leaderRef()?.nativeElement;
+    if (!callout || !leader) return;
+    const id = this.displayedId();
+    const pt = id ? f.markers.get(id) : undefined;
+    if (!pt?.visible) {
+      callout.style.opacity = '0';
+      leader.style.opacity = '0';
+      return;
+    }
+    const { width: w, height: h } = f;
+    const cw = callout.offsetWidth || 200;
+    const ch = callout.offsetHeight || 52;
+    const hasRuler = this.elevationRuler();
+    const topRightChrome = !this.headerSpec() && !this.heading() && !this.subtitle() && (this.controls() || this.fullscreen());
+    const rightPad = hasRuler ? 84 : 14;
+    const fitsRight = pt.x + 48 + cw <= w - rightPad;
+    const fitsLeft = pt.x - 48 - cw >= 14;
+    const flipLeft = !fitsRight && fitsLeft ? true : pt.x > w * 0.56;
+    const dx = flipLeft ? -52 : 52;
+    const topPad = !flipLeft && topRightChrome ? 50 : 14;
+    const dy = pt.y < topPad + 72 ? 36 : -40;
+    const maxBx = Math.max(14, w - cw - rightPad);
+    const bx = Math.max(14, Math.min(maxBx, flipLeft ? pt.x + dx - cw : pt.x + dx));
+    const by = Math.max(topPad, Math.min(h - ch - 14, pt.y + dy - ch * 0.5));
+    const attachX = flipLeft ? bx + cw : bx;
+    const attachY = by + ch * 0.5;
+    const elbowX = flipLeft ? attachX + 16 : attachX - 16;
+    callout.style.opacity = '1';
+    leader.style.opacity = '1';
+    callout.style.transform = `translate3d(${bx.toFixed(1)}px, ${by.toFixed(1)}px, 0)`;
+    leader.setAttribute(
+      'd',
+      `M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)} L ${elbowX.toFixed(1)} ${attachY.toFixed(1)} L ${attachX.toFixed(1)} ${attachY.toFixed(1)}`,
+    );
+  }
+
   /** Наведение: ближайший маркер в 14 px. */
   protected onMove(e: PointerEvent): void {
     if (this.tooltip() !== 'hover') return;
@@ -331,10 +885,7 @@ export class EvaTopoMapComponent {
     if (this.tooltip() === false) return;
     const id = this.hitTest(e);
     if (id === null) return;
-    const next = this.selectedMarkerId() === id ? null : id;
-    this.sfx.play(next ? 'select' : 'click');
-    this.selectedMarkerId.set(next);
-    this.selectMarker.emit(next);
+    this.setSelected(this.selectedMarkerId() === id ? null : id);
   }
 
   /** Ближайший маркер к указателю в пределах 14 px или null. */

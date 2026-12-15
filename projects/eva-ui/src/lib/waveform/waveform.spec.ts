@@ -4,7 +4,7 @@ import { EvaWaveformComponent } from './eva-waveform.component';
 /* jsdom не умеет canvas, matchMedia и наблюдателей: заглушки только в тесте */
 function stubBrowser(): void {
   const noopCtx = new Proxy({}, { get: () => () => undefined, set: () => true });
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(noopCtx as unknown as CanvasRenderingContext2D);
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(noopCtx as never);
   window.matchMedia = vi.fn().mockImplementation(() => ({
     matches: false,
     addEventListener: () => undefined,

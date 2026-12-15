@@ -46,6 +46,18 @@ export * from './lib/system-map/system-map-presets';
 export * from './lib/system-map/eva-system-map.component';
 export * from './lib/topo-map/topo-map-model';
 export * from './lib/topo-map/eva-topo-map.component';
+export * from './lib/topo-map/topo-map-3d-model';
+export {
+  topoHasWebgl2,
+  type Topo3dFrame,
+  type Topo3dHandlers,
+  type Topo3dOptions,
+  type Topo3dScene,
+  type TopoMap3d,
+  type TopoScreenPoint,
+} from './lib/topo-map/topo-map-3d';
+export * from './lib/topo-map/topo-map-skin';
+export * from './lib/topo-map/topo-map-terrain';
 export * from './lib/hex-field/eva-hex-field.component';
 export * from './lib/connectors/eva-connectors.component';
 export * from './lib/flow/eva-flow.model';
@@ -62,3 +74,6 @@ export * from './lib/sync/eva-sync-model';
 export * from './lib/theme/eva-tokens';
 export * from './lib/hex-field/eva-hex-field-skin';
 export * from './lib/waveform/eva-waveform-skin';
+export * from './lib/post/eva-post-sync';
+export * from './lib/post/eva-post.service';
+export * from './lib/post/eva-post-layer.component';

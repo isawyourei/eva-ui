@@ -12,6 +12,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { markBloomCanvasDirty, registerBloomCanvas } from '../post/eva-post-sync';
 import { EvaThemeService } from '../theme/eva-theme.service';
 import {
   EVA_TOKEN_DEFAULTS,
@@ -427,7 +428,10 @@ export class EvaWaveformComponent {
       : () => undefined;
     if (root) this.tokens.set(readEvaTokens(root));
 
+    const unregBloom = registerBloomCanvas(canvas, () => this.paint(this.elapsed));
+
     this.destroyRef.onDestroy(() => {
+      unregBloom();
       unobserveTokens();
       this.stop();
       io.disconnect();
@@ -601,6 +605,7 @@ export class EvaWaveformComponent {
       }
     }
     ctx.restore();
+    markBloomCanvasDirty(canvas);
   }
 
   /** Анимация идёт, если не выключена, не на паузе и не заморожена скоростью 0. */

@@ -1,4 +1,5 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
+import { EvaPostLayerComponent } from '../post/eva-post-layer.component';
 import { evaDataTheme, evaIsFui, type EvaTheme } from '../theme/eva-theme';
 import { EvaThemeService } from '../theme/eva-theme.service';
 
@@ -11,7 +12,13 @@ import { EvaThemeService } from '../theme/eva-theme.service';
  */
 @Component({
   selector: 'eva-shell',
-  template: '<ng-content />',
+  imports: [EvaPostLayerComponent],
+  template: `
+    @if (post()) {
+      <eva-post-layer />
+    }
+    <ng-content />
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'eu-shell',
@@ -28,6 +35,12 @@ export class EvaShellComponent {
    * потомкам и не занимает экран целиком. Нужен при постепенной миграции существующего layout.
    */
   readonly contents = input(false, { transform: booleanAttribute });
+
+  /**
+   * Подключить слой пост-обработки (bloom, виньетка, зерно) для тем Modern и Mono.
+   * Слой сам ничего не делает без WebGPU и в других темах; `false` убирает его совсем.
+   */
+  readonly post = input(true, { transform: booleanAttribute });
 
   /** Явно заданная тема (необязательно). */
   readonly theme = input<EvaTheme>();
