@@ -1,7 +1,9 @@
 name: pages
-# Публикация демо-сайта на GitHub Pages вручную (Pages на приватном репозитории недоступны;
-# после перевода репозитория в публичный можно сменить триггер, например на push в master).
+# Публикация демо-сайта на GitHub Pages при push в master (и вручную).
+# В настройках репозитория: Settings → Pages → Source: GitHub Actions.
 on:
+  push:
+    branches: [master]
   workflow_dispatch:
 
 permissions:
