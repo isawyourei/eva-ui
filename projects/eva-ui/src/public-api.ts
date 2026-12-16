@@ -74,6 +74,7 @@ export * from './lib/emergency-hex/eva-emergency-hex.component';
 export * from './lib/countdown/eva-countdown.component';
 export * from './lib/sfx/eva-sfx.service';
 export * from './lib/sync/eva-sync-model';
+export * from './lib/sync-block/eva-sync-block.component';
 export * from './lib/theme/eva-tokens';
 export * from './lib/hex-field/eva-hex-field-skin';
 export * from './lib/waveform/eva-waveform-skin';

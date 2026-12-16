@@ -12,7 +12,12 @@
 - Звуки `EvaSfxService` (по умолчанию выключены).
 - `createEvaTheme()` — своя тема из одного цвета; `provideEvaTheme()`, `EvaThemeService.setPreset()`, пресет `EVA_PRESET_CRIMSON`.
 - Токен `--eu-marker` и параметр `createEvaTheme({ marker })`: цвет маркера TopoMap. Без него маркер на пресетах получает цвет, контрастный к акценту (у Crimson — белый).
+- `eva-sync-block` — готовый блок синхронизации (шапка с плашкой, четыре показателя, фазовая диаграмма, осциллограф, история смещений) на общей `EvaSyncModel`; без `model` создаёт собственную из пресета `alert`.
 - Демо-сайт со всеми компонентами, редактором темы и таблицей токенов (`projects/demo`), workflow публикации на GitHub Pages.
+
+### Fixed
+- `eva-alert-flash`: слово и плашка «caution» варианта `alert` больше не перекрывают друг друга.
+- `eva-flow`: при перетаскивании узлов не выделяется текст.
 
 ### Changed
 - Тема по умолчанию — `original`. Встроенные темы: `original`, `modern`, `mono`.

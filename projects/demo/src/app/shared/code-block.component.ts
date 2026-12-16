@@ -7,7 +7,7 @@ import { EvaToastService } from '@isawyourei/eva-ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="cb">
-      <button type="button" class="cb-copy" (click)="copy()">Копировать</button>
+      <button type="button" class="cb-copy" (click)="copy()">Copy</button>
       <pre class="cb-pre"><code>{{ code() }}</code></pre>
     </div>
   `,
@@ -48,9 +48,9 @@ export class CodeBlockComponent {
   protected async copy(): Promise<void> {
     try {
       await navigator.clipboard.writeText(this.code());
-      this.toast.show('Код скопирован в буфер обмена', { variant: 'mint' });
+      this.toast.show('Code copied to clipboard', { variant: 'mint' });
     } catch {
-      this.toast.show('Не удалось скопировать код', { variant: 'emergency' });
+      this.toast.show('Could not copy the code', { variant: 'emergency' });
     }
   }
 }

@@ -121,7 +121,7 @@ const NARROW_QUERY = '(max-width: 600px)';
       <div
         #host
         class="react-flow"
-        style="position: relative; width: 100%; height: 100%; overflow: hidden; touch-action: none"
+        style="position: relative; width: 100%; height: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none"
         (pointerdown)="onPointerDown($event)"
         (pointermove)="onPointerMove($event)"
         (pointerup)="onPointerEnd($event)"

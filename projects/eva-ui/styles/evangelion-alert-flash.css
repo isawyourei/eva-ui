@@ -241,7 +241,7 @@
   justify-content: center;
 }
 .eu-af-fader {
-  animation: eu-af-fade calc(var(--af-blink) * 2) ease-in-out infinite;
+  animation: eu-af-fade calc(var(--af-blink) * 2) linear infinite;
 }
 .eu-af[data-variant="alert"] .eu-af-word {
   font-size: 28cqh;
@@ -255,7 +255,7 @@
   align-items: center;
   justify-content: center;
   gap: 1.4cqh;
-  animation: eu-af-fade calc(var(--af-blink) * 2) ease-in-out infinite reverse;
+  animation: eu-af-fade-alt calc(var(--af-blink) * 2) linear infinite;
 }
 .eu-af-caution-bar {
   width: 92%;
@@ -268,17 +268,33 @@
   letter-spacing: 0.3em;
   color: var(--af-ink);
 }
+/* слово и плашка «caution» сменяют друг друга по очереди и никогда не видны вместе:
+   слово гаснет (40–46 %), плашка появляется (46–52 %), держится, гаснет (88–94 %), слово возвращается (94–100 %) */
 @keyframes eu-af-fade {
   0%,
-  42% {
+  40% {
     opacity: 1;
   }
-  55%,
-  88% {
+  46%,
+  94% {
     opacity: 0;
   }
   100% {
     opacity: 1;
+  }
+}
+@keyframes eu-af-fade-alt {
+  0%,
+  46% {
+    opacity: 0;
+  }
+  52%,
+  88% {
+    opacity: 1;
+  }
+  94%,
+  100% {
+    opacity: 0;
   }
 }
 

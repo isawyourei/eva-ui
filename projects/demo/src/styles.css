@@ -20,3 +20,19 @@ html, body { margin: 0; min-height: 100%; background: #000; color-scheme: dark; 
 .d-out { font: 400 12px/1.4 var(--eva-mono), monospace; color: var(--eu-muted); }
 .d-out b { color: var(--eu-ink); font-weight: 400; }
 .d-stage { position: relative; height: 220px; overflow: hidden; border: 1.5px solid var(--eu-border-soft); background: var(--eu-bg); }
+
+/* Проза страниц документации. */
+.prose { max-width: 78ch; font: 400 14px/1.7 var(--eva-mono), monospace; color: var(--eu-ink); }
+.prose p { margin: 0 0 14px; }
+.prose h2 { margin: 44px 0 14px; font: 700 26px/1.1 var(--eva-telop), sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--eu-ink); scroll-margin-top: 76px; }
+.prose h3 { margin: 28px 0 10px; font: 700 18px/1.2 var(--eva-telop), sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--eu-accent); scroll-margin-top: 76px; }
+.prose code { color: var(--eu-accent); }
+.prose a { color: var(--eu-accent); }
+.prose ul { margin: 0 0 14px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.prose app-code-block, .prose app-install-snippet { margin: 0 0 18px; max-width: 100%; }
+.prose .wide { max-width: none; }
+.d-table-wrap { overflow-x: auto; border: 1.5px solid var(--eu-border-soft); margin-bottom: 18px; }
+.d-table { width: 100%; border-collapse: collapse; font: 400 12.5px/1.5 var(--eva-mono), monospace; }
+.d-table th { text-align: left; padding: 8px 12px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--eu-muted); background: var(--eu-surface); border-bottom: 1.5px solid var(--eu-border-soft); }
+.d-table td { padding: 8px 12px; vertical-align: top; border-bottom: 1px solid var(--eu-border-soft); }
+.d-table tr:last-child td { border-bottom: 0; }

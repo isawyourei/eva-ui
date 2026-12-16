@@ -83,6 +83,10 @@
 }
 .eu-sync-plate i { margin-left: 6px; font: 800 13px/1 var(--sy-jp); font-style: normal; }
 .eu-sync-head .eu-sync-plate { margin-left: auto; }
+/* в Angular плитки и плашка лежат в хост-элементах компонентов */
+.eu-sync-head > eva-status-plate { margin-left: auto; }
+.eu-sync-readouts > eva-stat-tile { min-width: 0; }
+.eu-sync-readouts > eva-stat-tile + eva-stat-tile { border-left: 1px solid var(--sy-frame-soft); }
 .eu-sync-plate[data-tone="neutral"] { color: var(--sy-muted); }
 .eu-sync-plate[data-tone="ok"] { color: var(--sy-mint); }
 .eu-sync-plate[data-tone="warn"] { color: var(--sy-drift); }
