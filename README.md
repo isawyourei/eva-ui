@@ -1,36 +1,55 @@
 # @isawreirecently/eva-ui
 
-Angular-библиотека компонентов в стиле [Evangelion UI](https://www.ff.bio/ui/evangelion) (MIT).
-Standalone-компоненты, signals, OnPush; формы — через `ControlValueAccessor`.
+[![npm](https://img.shields.io/npm/v/@isawreirecently/eva-ui)](https://www.npmjs.com/package/@isawreirecently/eva-ui)
+[![license](https://img.shields.io/npm/l/@isawreirecently/eva-ui)](LICENSE)
 
-## Установка
+**English** · [Русский](README.ru.md)
+
+An Angular component library in the style of [Evangelion UI](https://www.ff.bio/ui/evangelion) (MIT).
+Standalone components, signals, `OnPush`; forms work through `ControlValueAccessor`.
+
+- Three built-in themes (`original`, `modern`, `mono`) and custom themes built from a single colour.
+- Canvas components: HexField, Waveform, TopoMap (3D on `three`, 2D fallback).
+- Optional WebGPU post-processing layer (bloom, vignette, grain) for `modern` and `mono`.
+- Sync panels, System Map, Flow, Connectors, charts, overlays, toasts, optional sound effects.
+
+**Demo and docs:** https://isawyourei.github.io/eva-ui/
+
+## Installation
 
 ```
 npm i @isawreirecently/eva-ui @angular/cdk
 ```
 
-Нужен Angular 22+. Для 3D-режима TopoMap дополнительно `npm i three` (необязательная peer-зависимость, грузится лениво).
+Angular 22 or newer is required. For the 3D mode of TopoMap also install `three`
+(`npm i three`): it is an optional peer dependency and is loaded lazily.
 
-## Подключение
+## Setup
 
-`angular.json` → `styles`:
+Add the stylesheet to `angular.json` → `styles`:
+
 ```json
 "node_modules/@isawreirecently/eva-ui/styles/eva-ui.css"
 ```
-Обёртка приложения (раздаёт токены темы):
+
+Wrap the app (the shell hands out the theme tokens):
+
 ```html
 <eva-shell contents> <router-outlet /> </eva-shell>
 <eva-toast-outlet />
 ```
+
 ```ts
 import { EvaButtonDirective, EvaCardComponent, EvaToastService } from '@isawreirecently/eva-ui';
 ```
-## Темы
 
-Встроенные: `original` (по умолчанию), `modern`, `mono` — переключаются через `EvaThemeService.setTheme()`.
-Для `modern` и `mono` автоматически включается слой пост-обработки на WebGPU (клавиша `P`, `?post=0`).
+## Themes
 
-Свою тему достаточно собрать из одного цвета — остальные токены (`--eu-*`) выводятся от него:
+Built-in themes: `original` (default), `modern`, `mono`. Switch with `EvaThemeService.setTheme()`.
+`modern` and `mono` enable the WebGPU post-processing layer automatically (toggle with the `P` key, disable with `?post=0`).
+Without WebGPU it turns itself off silently.
+
+A custom theme only needs one colour; the other `--eu-*` tokens are derived from it:
 
 ```ts
 import { createEvaTheme, provideEvaTheme } from '@isawreirecently/eva-ui';
@@ -39,32 +58,34 @@ const brand = createEvaTheme({ id: 'brand', accent: '#00c8ff' }); // base: 'orig
 
 // app.config.ts
 provideEvaTheme({ default: brand, presets: [brand] });
-// или в рантайме: inject(EvaThemeService).setPreset(brand)
+// or at runtime: inject(EvaThemeService).setPreset(brand)
 ```
 
-Готовый пример пресета — `EVA_PRESET_CRIMSON` (чёрно-малиновая палитра). Canvas-компоненты (HexField, Waveform, TopoMap)
-перестраивают скин из токенов автоматически.
+`EVA_PRESET_CRIMSON` is a ready-made preset (black and crimson). Canvas components (HexField, Waveform, TopoMap)
+rebuild their skin from the tokens automatically. More in [docs/theming.md](docs/theming.md) (Russian).
 
-## Лицензия
-
-MIT (см. `LICENSE`). Порт основан на [Evangelion UI](https://www.ff.bio/ui/evangelion), также распространяемом под MIT.
-Подробности, шрифты (SIL OFL) и оговорки про торговые марки — в `projects/eva-ui/NOTICE.md`.
-Проект не связан с автором оригинала и правообладателями «Evangelion».
-
-## Разработка
+## Development
 
 ```
 npm ci
-npx ng build eva-ui          # dist/eva-ui
+npx ng build eva-ui                 # dist/eva-ui
 npx ng test eva-ui --watch=false
+npx ng serve demo                   # demo site on port 4300
 ```
 
-## Релиз
+See [CONTRIBUTING.md](CONTRIBUTING.md) (Russian) for the rules.
 
-Пакет публикуется в npm (`@isawreirecently/eva-ui`, публичный). Тег `vX.Y.Z` → workflow `publish` гоняет тесты, собирает
-библиотеку и публикует `dist/eva-ui` через npm trusted publishing (OIDC, без токенов) с provenance; версия берётся из тега.
-Для локальной разработки в потребителе можно использовать `npm link` / `file:`.
+## Releases
 
-## Лицензии
+The package is published to npm as `@isawreirecently/eva-ui` (public). Pushing a tag `vX.Y.Z` runs the `publish` workflow:
+it runs the tests, builds the library and publishes `dist/eva-ui` through npm trusted publishing (OIDC, no tokens) with
+provenance. The version is taken from the tag. See [CHANGELOG.md](CHANGELOG.md) for the history.
+For local work in a consumer project you can use `npm link` or a `file:` dependency.
 
-См. `projects/eva-ui/NOTICE.md`: порт EVA-UI (MIT), шрифты Google Fonts (OFL/Apache 2.0).
+## License
+
+MIT, see [LICENSE](LICENSE). The port is based on [Evangelion UI](https://www.ff.bio/ui/evangelion), which is also
+distributed under MIT. Attribution, font licences (SIL OFL / Apache 2.0) and trademark remarks are in
+[projects/eva-ui/NOTICE.md](projects/eva-ui/NOTICE.md).
+
+This project is not affiliated with the author of the original kit or with the rights holders of "Evangelion".
