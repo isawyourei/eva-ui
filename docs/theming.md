@@ -1,26 +1,28 @@
-# Темы и токены
+# Themes and tokens
 
-Внешний вид всех компонентов задаётся CSS-переменными `--eu-*` на корневом `eva-shell` (`.eu-shell`).
-Смена темы — это смена значений этих переменных; компоненты и canvas-скины перекрашиваются сами.
+**English** · [Русский](theming.ru.md)
 
-## Встроенные темы
+The look of every component is set by CSS variables `--eu-*` on the root `eva-shell` (`.eu-shell`).
+Changing the theme means changing the values of these variables; components and canvas skins recolour themselves.
 
-| Тема | Идентификатор | `data-theme` | Описание |
+## Built-in themes
+
+| Theme | Identifier | `data-theme` | Description |
 | --- | --- | --- | --- |
-| Original | `original` (по умолчанию) | `amber` | Янтарь на чёрном, жёсткие рамки, как в сериале |
-| Modern | `modern` | `modern` | Плоский «shadcn»-стиль, акцент жёлтый, включает пост-обработку |
-| Mono | `mono` | `mono` | Чистые серые, без оттенка и свечения, включает пост-обработку |
+| Original | `original` (default) | `amber` | Amber on black, hard frames, as in the series |
+| Modern | `modern` | `modern` | Flat "shadcn" style, yellow accent, enables post-processing |
+| Mono | `mono` | `mono` | Pure greys, no tint and no glow, enables post-processing |
 
 ```ts
 inject(EvaThemeService).setTheme('modern');
 ```
 
-Выбор запоминается в `localStorage` (`eva-ui:theme`); отключается через `provideEvaTheme({ persist: false })`.
+The choice is remembered in `localStorage` (`eva-ui:theme`); disable it with `provideEvaTheme({ persist: false })`.
 
-## Своя тема из одного цвета
+## A custom theme from one colour
 
-`createEvaTheme()` выводит все токены от акцента: поверхности, рамки, приглушённый текст, свечение и цвет текста
-на акценте (тёмный на светлом акценте и наоборот).
+`createEvaTheme()` derives every token from the accent: surfaces, borders, muted text, glow and the text colour on the
+accent (dark on a light accent and vice versa).
 
 ```ts
 import { createEvaTheme, provideEvaTheme } from '@isawreirecently/eva-ui';
@@ -28,81 +30,81 @@ import { createEvaTheme, provideEvaTheme } from '@isawreirecently/eva-ui';
 const brand = createEvaTheme({
   id: 'brand',
   label: 'Brand',
-  accent: '#00c8ff',      // обязателен, любая CSS-строка цвета
-  bg: '#02080a',          // необязательно: по умолчанию почти чёрный с оттенком акцента
-  base: 'original',       // структура: 'original' | 'modern' | 'mono'
-  marker: '#ffffff',      // необязательно: цвет маркера TopoMap (по умолчанию контрастный к акценту)
-  vars: { glow: 'none' }, // точечные переопределения токенов (без префикса --eu-)
+  accent: '#00c8ff',      // required, any CSS colour string
+  bg: '#02080a',          // optional: defaults to a near-black tinted by the accent
+  base: 'original',       // structure: 'original' | 'modern' | 'mono'
+  marker: '#ffffff',      // optional: TopoMap marker colour (defaults to a colour contrasting with the accent)
+  vars: { glow: 'none' }, // targeted token overrides (without the --eu- prefix)
 });
 
-// app.config.ts: тема по умолчанию
+// app.config.ts: default theme
 provideEvaTheme({ default: brand, presets: [brand] });
 
-// или в рантайме
+// or at runtime
 inject(EvaThemeService).setPreset(brand);
 ```
 
-`base` определяет, что наследует пресет помимо цветов: формы и шрифты (`original`) или плоский стиль и слой
-пост-обработки (`modern`, `mono`). Если `accent` не распознан как цвет, `createEvaTheme` бросает ошибку.
+`base` decides what the preset inherits besides colours: shapes and fonts (`original`) or the flat style and the
+post-processing layer (`modern`, `mono`). If `accent` is not recognised as a colour, `createEvaTheme` throws.
 
-Готовый пример — `EVA_PRESET_CRIMSON` (чёрно-малиновая палитра на базе `original`, белый маркер на карте).
+A ready-made example is `EVA_PRESET_CRIMSON` (black and crimson on top of `original`, white map marker).
 
-### Настройки `provideEvaTheme`
+### `provideEvaTheme` options
 
-| Поле | По умолчанию | Назначение |
+| Field | Default | Purpose |
 | --- | --- | --- |
-| `default` | `'original'` | Тема или пресет, пока пользователь не выбрал свою |
-| `presets` | `[]` | Пресеты, которые можно восстановить из сохранённого выбора по `id` |
-| `persist` | `true` | Запоминать выбор в `localStorage` |
+| `default` | `'original'` | Theme or preset used until the user picks one |
+| `presets` | `[]` | Presets that can be restored from the saved choice by `id` |
+| `persist` | `true` | Remember the choice in `localStorage` |
 
-## Токены
+## Tokens
 
-Цвета:
+Colours:
 
-| Токен | Назначение |
+| Token | Purpose |
 | --- | --- |
-| `--eu-bg` | Фон страницы |
-| `--eu-surface` | Фон панелей и карточек |
-| `--eu-surface-2` | Второй уровень (заголовки панелей, полосы, ховеры) |
-| `--eu-accent` | Основной цвет: рамки, активные элементы, живые значения |
-| `--eu-accent-ink` | Текст на фоне акцента |
-| `--eu-accent-hover` | Акцент при наведении (задаётся пресетами; сами компоненты пока не используют) |
-| `--eu-border` | Основная рамка |
-| `--eu-border-soft` | Тонкая рамка, разделители |
-| `--eu-ink` | Основной текст |
-| `--eu-muted` | Приглушённый текст |
-| `--eu-mint` | «Норма / успех» |
-| `--eu-alert` | Тревога, ошибка |
-| `--eu-alert-lift` | Тёмный фон под тревогой |
-| `--eu-blue` | Второй ряд данных на графиках |
-| `--eu-warn` | Предупреждение (Original и Modern — золотой `#d5b465`, Mono — светло-серый) |
-| `--eu-marker` | Необязательный. Цвет маркера (ромб, выноска, рамка) на TopoMap у пресетов. Если не задан, берётся цвет, контрастный к акценту (поворот оттенка на 180°). Встроенные темы не используют |
+| `--eu-bg` | Page background |
+| `--eu-surface` | Background of panels and cards |
+| `--eu-surface-2` | Second level (panel headers, stripes, hovers) |
+| `--eu-accent` | Main colour: frames, active elements, live values |
+| `--eu-accent-ink` | Text on the accent background |
+| `--eu-accent-hover` | Accent on hover (set by presets; components do not use it yet) |
+| `--eu-border` | Main border |
+| `--eu-border-soft` | Thin border, dividers |
+| `--eu-ink` | Main text |
+| `--eu-muted` | Muted text |
+| `--eu-mint` | "Normal / success" |
+| `--eu-alert` | Alarm, error |
+| `--eu-alert-lift` | Dark background under an alarm |
+| `--eu-blue` | Second data series on charts |
+| `--eu-warn` | Warning (Original and Modern: gold `#d5b465`, Mono: light grey) |
+| `--eu-marker` | Optional. Colour of the marker (diamond, callout, frame) on TopoMap for presets. If unset, a colour contrasting with the accent is used (hue rotated by 180°). Built-in themes do not use it |
 
-Свечение (значение для `box-shadow` / `filter`):
+Glow (a value for `box-shadow` / `filter`):
 
-| Токен | Назначение |
+| Token | Purpose |
 | --- | --- |
-| `--eu-glow` | Свечение акцента |
-| `--eu-alert-glow` | Свечение тревоги |
+| `--eu-glow` | Accent glow |
+| `--eu-alert-glow` | Alarm glow |
 
-Остальные `--eu-*` (например, `--eu-flow-*`, `--eu-beat`, `--eu-ease-out`) — внутренние параметры отдельных компонентов,
-их менять не нужно.
+The remaining `--eu-*` variables (for example `--eu-flow-*`, `--eu-beat`, `--eu-ease-out`) are internal parameters of
+individual components and should not be changed.
 
-## Canvas-компоненты
+## Canvas components
 
-HexField, Waveform и TopoMap рисуют на canvas и не понимают CSS-переменные. Для встроенных тем у них статические
-палитры из оригинала; для пресетов и любых тем с `skinTheme() === 'custom'` скин строится из токенов
-(`readEvaTokens`) и пересчитывается при смене темы (`observeEvaTokens`). Для своих canvas-компонентов можно использовать
-`readEvaTokens`, `mixRgba`, `lighten`, `darken`, `rgbaCss` из публичного API.
+HexField, Waveform and TopoMap draw on a canvas and do not understand CSS variables. Built-in themes use the static
+palettes of the original; presets and any theme with `skinTheme() === 'custom'` build the skin from the tokens
+(`readEvaTokens`) and recompute it when the theme changes (`observeEvaTokens`). For your own canvas components you can use
+`readEvaTokens`, `mixRgba`, `lighten`, `darken` and `rgbaCss` from the public API.
 
-## Пост-обработка (Modern и Mono)
+## Post-processing (Modern and Mono)
 
-Слой `eva-post-layer` входит в `eva-shell` и рисует bloom, виньетку и зерно на WebGPU. Включается автоматически для
-тем с `base: 'modern' | 'mono'`, если есть WebGPU. Клавиша `P` переключает слой, `?post=0` стартует без него,
-`<eva-shell [post]="false">` убирает совсем. Без WebGPU слой молча отключается (один `console.warn`).
-Движок подгружается лениво и в бандл темы `original` не попадает.
+The `eva-post-layer` layer is part of `eva-shell` and draws bloom, vignette and grain on WebGPU. It turns on
+automatically for themes with `base: 'modern' | 'mono'` when WebGPU is available. The `P` key toggles the layer,
+`?post=0` starts without it, and `<eva-shell [post]="false">` removes it entirely. Without WebGPU the layer switches
+itself off quietly (one `console.warn`). The engine is loaded lazily and is not part of the `original` theme's bundle.
 
-## Оверлеи
+## Overlays
 
-Диалоги, поповеры и подсказки CDK рендерятся в `body`, вне `eva-shell`. Директива `evaOverlayTheme` переносит на них
-тему вместе с переменными пресета — используйте её на корневом элементе своих оверлеев.
+CDK dialogs, popovers and tooltips are rendered into `body`, outside `eva-shell`. The `evaOverlayTheme` directive carries
+the theme, together with the preset variables, over to them: use it on the root element of your own overlays.

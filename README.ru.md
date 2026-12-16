@@ -62,7 +62,7 @@ provideEvaTheme({ default: brand, presets: [brand] });
 ```
 
 `EVA_PRESET_CRIMSON` — готовый пресет (чёрно-малиновая палитра). Canvas-компоненты (HexField, Waveform, TopoMap)
-перестраивают скин из токенов автоматически. Подробнее — в [docs/theming.md](docs/theming.md).
+перестраивают скин из токенов автоматически. Подробнее — в [docs/theming.ru.md](docs/theming.ru.md).
 
 ## Разработка
 
@@ -73,7 +73,7 @@ npx ng test eva-ui --watch=false
 npx ng serve demo                   # демо-сайт, порт 4300
 ```
 
-Правила — в [CONTRIBUTING.md](CONTRIBUTING.md).
+Правила — в [CONTRIBUTING.ru.md](CONTRIBUTING.ru.md).
 
 ## Релизы
 
@@ -86,6 +86,6 @@ npx ng serve demo                   # демо-сайт, порт 4300
 
 MIT, см. [LICENSE](LICENSE). Порт основан на [Evangelion UI](https://www.ff.bio/ui/evangelion), также распространяемом
 под MIT. Атрибуция, лицензии шрифтов (SIL OFL / Apache 2.0) и оговорки про торговые марки — в
-[projects/eva-ui/NOTICE.md](projects/eva-ui/NOTICE.md).
+[projects/eva-ui/NOTICE.ru.md](projects/eva-ui/NOTICE.ru.md).
 
 Проект не связан с автором оригинального кита и правообладателями «Evangelion».

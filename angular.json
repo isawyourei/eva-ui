@@ -29,7 +29,7 @@
                 "output": "fonts"
               },
               {
-                "glob": "NOTICE.md",
+                "glob": "NOTICE*.md",
                 "input": "projects/eva-ui",
                 "output": "."
               }

@@ -62,7 +62,7 @@ provideEvaTheme({ default: brand, presets: [brand] });
 ```
 
 `EVA_PRESET_CRIMSON` is a ready-made preset (black and crimson). Canvas components (HexField, Waveform, TopoMap)
-rebuild their skin from the tokens automatically. More in [docs/theming.md](docs/theming.md) (Russian).
+rebuild their skin from the tokens automatically. More in [docs/theming.md](docs/theming.md) ([Русский](docs/theming.ru.md)).
 
 ## Development
 
@@ -73,7 +73,7 @@ npx ng test eva-ui --watch=false
 npx ng serve demo                   # demo site on port 4300
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) (Russian) for the rules.
+See [CONTRIBUTING.md](CONTRIBUTING.md) ([Русский](CONTRIBUTING.ru.md)) for the rules.
 
 ## Releases
 
@@ -86,6 +86,6 @@ For local work in a consumer project you can use `npm link` or a `file:` depende
 
 MIT, see [LICENSE](LICENSE). The port is based on [Evangelion UI](https://www.ff.bio/ui/evangelion), which is also
 distributed under MIT. Attribution, font licences (SIL OFL / Apache 2.0) and trademark remarks are in
-[projects/eva-ui/NOTICE.md](projects/eva-ui/NOTICE.md).
+[projects/eva-ui/NOTICE.md](projects/eva-ui/NOTICE.md) ([Русский](projects/eva-ui/NOTICE.ru.md)).
 
 This project is not affiliated with the author of the original kit or with the rights holders of "Evangelion".

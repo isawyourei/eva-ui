@@ -1,0 +1,25 @@
+name: ci
+# Проверка pull request'ов и пушей в master: типы, тесты, сборка библиотеки и демо.
+# Сделайте job `check` обязательным в правилах ветки master (Settings → Rules).
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit -p projects/eva-ui/tsconfig.lib.json
+      - run: npx ng test eva-ui --watch=false
+      - run: npx ng build eva-ui
+      - run: npx ng build demo --configuration production

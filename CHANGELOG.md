@@ -4,6 +4,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Changed
+- Documentation (`README`, `CONTRIBUTING`, `docs/theming`, `NOTICE`) is now in English, with Russian translations in `*.ru.md`. `NOTICE.ru.md` is shipped in the package too.
+
+### Added
+- `ci` workflow: types, tests and builds on every pull request and push to `master`.
+
 ## [0.1.2] - 2026-12-16
 
 ### Changed
