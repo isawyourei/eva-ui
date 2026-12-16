@@ -28,6 +28,8 @@ export const PREVIEWS: Readonly<Record<string, Loader>> = {
   alert: () => display().then((m) => m.PvAlertComponent),
   badge: () => display().then((m) => m.PvBadgeComponent),
   card: () => display().then((m) => m.PvCardComponent),
+  'card-panel': () => display().then((m) => m.PvCardPanelComponent),
+  'card-chamber': () => display().then((m) => m.PvCardChamberComponent),
   collapsible: () => display().then((m) => m.PvCollapsibleComponent),
   'stat-tile': () => display().then((m) => m.PvStatTileComponent),
   'status-plate': () => display().then((m) => m.PvStatusPlateComponent),

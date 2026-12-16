@@ -8,6 +8,7 @@ import {
   rgbaCss,
   withAlpha,
 } from './eva-tokens';
+import { buildTopoSkin } from '../topo-map/topo-map-skin';
 
 describe('parseEvaColor', () => {
   it('разбирает #rgb, #rrggbb и #rrggbbaa', () => {
@@ -70,6 +71,16 @@ describe('readEvaTokens', () => {
     expect(t.alert).toEqual([255, 0, 0, 1]);
     // не задано — запасное значение
     expect(t.bg).toEqual(EVA_TOKEN_DEFAULTS.bg);
+    el.remove();
+  });
+
+  it('читает --eu-warn, а топо-карта берёт из него жёлтый тон', () => {
+    const el = document.createElement('div');
+    document.body.appendChild(el);
+    el.style.setProperty('--eu-warn', '#102030');
+    const t = readEvaTokens(el);
+    expect(t.warn).toEqual([16, 32, 48, 1]);
+    expect(buildTopoSkin(t).tones.yellow).toBe('#102030');
     el.remove();
   });
 

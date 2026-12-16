@@ -118,25 +118,56 @@ export class Example {}`,
   },
   {
     slug: 'card',
-    description: 'A panel container with an optional heading.',
+    description: 'A card in three archetypes of the original — episode, monolith, chamber — plus a plain panel with an optional heading.',
     symbols: ['EvaCardComponent'],
     preview: 'card',
-    keywords: 'panel container box dashboard',
-    code: `<eva-card heading="Reactor">Output is stable.</eva-card>
-<eva-card>A card without a heading.</eva-card>`,
+    keywords: 'panel container box dashboard episode monolith chamber vote magi',
+    code: `<eva-card variant="episode" kicker="第 3 話" kanji="使徒 襲来" subtitle="ANGEL ATTACK" />
+<eva-card variant="monolith" top="SOUND ONLY" number="01" label="MONOLITH" />
+<eva-card variant="chamber" code="MAGI-01" name="MELCHIOR" verdict="APPROVED" vote="approved" />`,
     usage: `import { EvaCardComponent } from '@isawyourei/eva-ui';
 
 @Component({
   imports: [EvaCardComponent],
-  template: \`<eva-card heading="Reactor">…</eva-card>\`,
+  template: \`<eva-card variant="chamber" name="CASPER" vote="rejected" />\`,
 })
 export class Example {}`,
+    examples: [
+      {
+        id: 'chamber-votes',
+        title: 'Chamber votes',
+        description: '`vote` sets the colour of the chamber plate.',
+        preview: 'card-chamber',
+        code: `<eva-card variant="chamber" code="MAGI-01" name="MELCHIOR" verdict="APPROVED" vote="approved" />
+<eva-card variant="chamber" code="MAGI-02" name="BALTHASAR" verdict="DELIBERATING" vote="deliberating" />
+<eva-card variant="chamber" code="MAGI-03" name="CASPER" verdict="REJECTED" vote="rejected" />`,
+      },
+      {
+        id: 'panel',
+        title: 'Panel',
+        description: 'The default variant: a container with an optional heading and projected content.',
+        preview: 'card-panel',
+        code: `<eva-card heading="Reactor">Output is stable.</eva-card>
+<eva-card>A card without a heading.</eva-card>`,
+      },
+    ],
     api: [
       {
         title: 'eva-card',
         rows: [
-          r('heading', 'string', "''", 'Panel heading; without it the header is not rendered.'),
-          r('<ng-content>', '—', '—', 'The panel body.'),
+          r('variant', "'panel' | 'episode' | 'monolith' | 'chamber'", "'panel'", 'Look of the card.'),
+          r('heading', 'string', "''", '`panel`: heading; without it the header is not rendered.'),
+          r('kicker', 'string', "''", '`episode`: top line.'),
+          r('kanji', 'string | readonly string[]', "''", '`episode`: kanji, one per line; a string is split on whitespace.'),
+          r('subtitle', 'string', "''", '`episode`: caption under the rule.'),
+          r('top', 'string', "''", '`monolith`: top mono line.'),
+          r('number', 'string', "''", '`monolith`: large outlined numeral.'),
+          r('label', 'string', "''", '`monolith`: caption above the red rule.'),
+          r('code', 'string', "''", '`chamber`: plate code.'),
+          r('name', 'string', "''", '`chamber`: plate name.'),
+          r('verdict', 'string', "''", '`chamber`: verdict text.'),
+          r('vote', "'approved' | 'rejected' | 'deliberating'", "'approved'", '`chamber`: colour of the plate (`data-vote`).'),
+          r('<ng-content>', '—', '—', '`panel`: the body.'),
         ],
       },
     ],

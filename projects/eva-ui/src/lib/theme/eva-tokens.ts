@@ -22,6 +22,8 @@ export interface EvaTokens {
   readonly alert: EvaRgba;
   readonly alertLift: EvaRgba;
   readonly blue: EvaRgba;
+  /** Предупреждение (`--eu-warn`); в TopoMap — жёлтый тон. */
+  readonly warn: EvaRgba;
   /** Цвет маркеров на картах; `null`, если тема его не задаёт (тогда скин выводит контрастный к акценту). */
   readonly marker: EvaRgba | null;
 }
@@ -52,6 +54,7 @@ export const EVA_TOKEN_VARS: Readonly<Record<keyof EvaTokens, string>> = {
   alert: '--eu-alert',
   alertLift: '--eu-alert-lift',
   blue: '--eu-blue',
+  warn: '--eu-warn',
 };
 
 /** Запасные значения (палитра Original) для токенов, которые не удалось прочитать. */
@@ -69,6 +72,7 @@ export const EVA_TOKEN_DEFAULTS: EvaTokens = {
   alert: [227, 28, 24, 1],
   alertLift: [74, 7, 0, 1],
   blue: [76, 150, 255, 1],
+  warn: [213, 180, 101, 1],
   marker: null,
 };
 

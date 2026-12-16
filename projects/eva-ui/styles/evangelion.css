@@ -256,9 +256,9 @@ body:has(.eva-root) ::selection {
 }
 .eu-episode-card {
   padding: 20px 18px;
-  background: #050505;
-  border: 2px solid #f4f1ea;
-  color: #f4f1ea;
+  background: var(--eu-card-bg, #050505);
+  border: 2px solid var(--eu-card-ink, #f4f1ea);
+  color: var(--eu-card-ink, #f4f1ea);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -280,35 +280,35 @@ body:has(.eva-root) ::selection {
 .eu-ep-sub {
   font: 700 11px/1 var(--eva-telop), sans-serif;
   letter-spacing: 0.1em;
-  color: rgba(244, 241, 234, 0.7);
-  border-top: 1px solid rgba(244, 241, 234, 0.35);
+  color: color-mix(in srgb, var(--eu-card-ink, #f4f1ea) 70%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--eu-card-ink, #f4f1ea) 35%, transparent);
   padding-top: 8px;
 }
 .eu-monolith-card {
   padding: 20px 18px;
-  background: #060608;
-  border: 2px solid rgba(230, 228, 222, 0.55);
+  background: var(--eu-card-bg, #060608);
+  border: 2px solid color-mix(in srgb, var(--eu-card-ink, #f4f1ea) 55%, transparent);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   min-height: 196px;
 }
-.eu-mono-top { font: 400 11px/1 var(--eva-mono), monospace; color: rgba(230, 228, 222, 0.6); letter-spacing: 0.12em; }
+.eu-mono-top { font: 400 11px/1 var(--eva-mono), monospace; color: color-mix(in srgb, var(--eu-card-ink, #f4f1ea) 60%, transparent); letter-spacing: 0.12em; }
 .eu-mono-num {
   font: 400 84px/0.85 var(--eva-display), sans-serif;
   color: transparent;
-  -webkit-text-stroke: 2px #f4f1ea;
+  -webkit-text-stroke: 2px var(--eu-card-ink, #f4f1ea);
   letter-spacing: 0.04em;
 }
 .eu-mono-label {
   width: 100%;
   text-align: center;
   padding-top: 8px;
-  border-top: 1.5px solid #e31c18;
+  border-top: 1.5px solid var(--eu-alert);
   font: 700 17px/1 var(--eva-telop), sans-serif;
   letter-spacing: 0.18em;
-  color: #f4f1ea;
+  color: var(--eu-card-ink, #f4f1ea);
 }
 .eu-chamber-card {
   padding: 18px;
@@ -400,7 +400,7 @@ body:has(.eva-root) ::selection {
 .eu-countdown-chassis {
   --cd-col: #ff2218;
   --cd-dim: #4c1412;
-  --cd-beam: linear-gradient(90deg, #ff281e, #e81912);
+  --cd-beam: linear-gradient(90deg, var(--cd-col), color-mix(in srgb, var(--cd-col) 90%, #000));
   width: 100%;
   max-width: 680px;
   border: 2px solid var(--cd-col);
@@ -409,7 +409,12 @@ body:has(.eva-root) ::selection {
 .eu-countdown-chassis[data-power="external"] {
   --cd-col: #f8ee18;
   --cd-dim: #4c420c;
-  --cd-beam: linear-gradient(90deg, #ff7a14 0%, #f8ee18 50%, #38f078 100%);
+  --cd-beam: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--cd-col) 50%, var(--eu-alert)) 0%,
+    var(--cd-col) 50%,
+    var(--eu-mint) 100%
+  );
 }
 .eu-cd-beam-top { height: 12px; background: var(--cd-beam); }
 .eu-cd-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 10px; padding: 12px; }

@@ -127,9 +127,6 @@ const MONO_SKIN: TopoSkin = {
   tones: { red: '#ffffff', blue: '#b8b8b8', yellow: '#dcdcdc', amber: '#cccccc', mint: '#a3a3a3' },
 };
 
-/** Жёлтого токена в теме нет: тон `yellow` берётся фиксированным. */
-const YELLOW: EvaRgba = [245, 200, 46, 1];
-
 /** `#rrggbb` из RGBA (альфа отбрасывается). */
 export function topoRgbaToHex(c: EvaRgba): string {
   const h = (v: number): string => Math.min(255, Math.max(0, Math.round(v))).toString(16).padStart(2, '0');
@@ -168,7 +165,7 @@ export function topoContrastColor(accent: EvaRgba): EvaRgba {
 
 /**
  * Скин 3D-карты из токенов темы `--eu-*`: фон и «ложе» — смесь `bg` с акцентом,
- * изолинии и рамка — акцент и его оттенки, тона зон — `alert` / `blue` / `mint`.
+ * изолинии и рамка — акцент и его оттенки, тона зон — `alert` / `blue` / `warn` / `mint`.
  * Тон `amber` (по умолчанию у маркеров) — токен `--eu-marker`, а если он не задан, контрастный к акценту,
  * чтобы маркер не сливался с рельефом.
  * Подходит для любого пресета и пользовательской темы.
@@ -205,7 +202,7 @@ export function buildTopoSkin(t: EvaTokens): TopoSkin {
       grainTint: [grain[0] / 255, grain[1] / 255, grain[2] / 255],
       params: [1.0, 1.0, 0.05, 0.0],
     },
-    tones: { red: hex(alert), blue: hex(blue), yellow: hex(YELLOW), amber: hex(t.marker ?? topoContrastColor(accent)), mint: hex(mint) },
+    tones: { red: hex(alert), blue: hex(blue), yellow: hex(t.warn), amber: hex(t.marker ?? topoContrastColor(accent)), mint: hex(mint) },
   };
 }
 

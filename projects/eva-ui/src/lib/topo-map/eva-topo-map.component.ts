@@ -47,7 +47,7 @@ import {
 import { EvaDialogComponent } from '../dialog/eva-dialog.component';
 import { EvaSfxService } from '../sfx/eva-sfx.service';
 import { EvaThemeService } from '../theme/eva-theme.service';
-import { EVA_TOKEN_DEFAULTS, observeEvaTokens, readEvaTokens, type EvaTokens } from '../theme/eva-tokens';
+import { EVA_TOKEN_DEFAULTS, observeEvaTokens, readEvaTokens, type EvaRgba, type EvaTokens } from '../theme/eva-tokens';
 import {
   topoAltToWorld,
   topoBuildGridSurface,
@@ -101,15 +101,18 @@ interface TopoAsyncTerrain {
 const PULSE_STEP_MS = 140;
 /** Медиа-запрос, при котором пульс не идёт. */
 const REDUCE_QUERY = '(prefers-reduced-motion: reduce)';
-/** Запасные цвета, если токены темы не заданы. */
+/** Цвет без альфы из RGBA токена. */
+const rgbOf = (c: EvaRgba): TopoRgb => [c[0], c[1], c[2]];
+
+/** Запасные цвета, если токены темы не заданы: палитра `EVA_TOKEN_DEFAULTS`. */
 const FALLBACK = {
-  bg: [4, 6, 5] as TopoRgb,
-  ink: [244, 232, 220] as TopoRgb,
-  accent: [240, 135, 36] as TopoRgb,
-  red: [240, 46, 34] as TopoRgb,
-  blue: [76, 150, 255] as TopoRgb,
-  yellow: [245, 200, 46] as TopoRgb,
-  mint: [79, 245, 136] as TopoRgb,
+  bg: rgbOf(EVA_TOKEN_DEFAULTS.bg),
+  ink: rgbOf(EVA_TOKEN_DEFAULTS.ink),
+  accent: rgbOf(EVA_TOKEN_DEFAULTS.accent),
+  red: rgbOf(EVA_TOKEN_DEFAULTS.alert),
+  blue: rgbOf(EVA_TOKEN_DEFAULTS.blue),
+  yellow: rgbOf(EVA_TOKEN_DEFAULTS.warn),
+  mint: rgbOf(EVA_TOKEN_DEFAULTS.mint),
 };
 
 /** Цвета темы, уже разобранные в RGB. */

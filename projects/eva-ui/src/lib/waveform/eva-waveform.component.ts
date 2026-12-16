@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -76,6 +77,11 @@ export interface EvaWaveformReadout {
   /** По умолчанию знаковая `phase`. */
   value?: string;
   unit?: string;
+}
+
+/** Голый атрибут `readout` (пустая строка) и строки `"true"`/`"false"` приводит к boolean; объект оставляет как есть. */
+function readoutAttribute(v: boolean | string | EvaWaveformReadout | null | undefined): boolean | EvaWaveformReadout {
+  return typeof v === 'object' && v !== null ? v : booleanAttribute(v);
 }
 
 /** Скин, вычисленный из CSS-переменных и запасных значений. */
@@ -265,7 +271,9 @@ export class EvaWaveformComponent {
   /** Подзаголовок; пусто — не выводить. */
   readonly subtitle = input<string>('');
   /** Блок значения в шапке; `true` показывает знаковую фазу. */
-  readonly readout = input<boolean | EvaWaveformReadout>(false);
+  readonly readout = input<boolean | EvaWaveformReadout, boolean | string | EvaWaveformReadout | null | undefined>(false, {
+    transform: readoutAttribute,
+  });
   /** Пункты под графиком; `true` перечисляет видимые трубки; по умолчанию нет. */
   readonly legend = input<boolean | EvaWaveformLegendItem[]>(false);
   /** `false` убирает заголовок и значение даже при наличии текста; по умолчанию true. */

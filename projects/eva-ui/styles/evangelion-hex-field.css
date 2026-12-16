@@ -5,8 +5,12 @@
   width: 100%;
   display: flex;
   flex-direction: column;
+  --atf-deep: color-mix(in srgb, var(--eu-accent) 24%, var(--eu-bg));
+  --atf-stripe: color-mix(in srgb, var(--eu-accent) 28%, var(--eu-bg));
+  --atf-glass: color-mix(in srgb, var(--eu-bg) 62%, transparent);
+  --atf-hot: color-mix(in srgb, var(--eu-accent) 80%, #fff);
   border: 1.5px solid color-mix(in srgb, var(--eu-accent) 86%, #000);
-  background: #040807;
+  background: var(--eu-bg);
   box-shadow: var(--eu-glow);
   overflow: hidden;
   user-select: none;
@@ -20,8 +24,8 @@
   border-bottom: 2px solid var(--eu-accent);
   background: repeating-linear-gradient(
     -62deg,
-    #eaa626 0 13px,
-    #47190d 13px 25px
+    var(--eu-accent) 0 13px,
+    var(--atf-stripe) 13px 25px
   );
   display: flex;
   align-items: center;
@@ -45,11 +49,11 @@
   justify-content: center;
   height: 100%;
   padding: 0 14px;
-  background: #3d0e0a;
+  background: var(--atf-deep);
   border-inline: 2px solid var(--eu-accent);
   box-shadow:
-    inset 4px 0 0 #3d0e0a,
-    inset -4px 0 0 #3d0e0a,
+    inset 4px 0 0 var(--atf-deep),
+    inset -4px 0 0 var(--atf-deep),
     inset 6px 0 0 color-mix(in srgb, var(--eu-accent) 85%, transparent),
     inset -6px 0 0 color-mix(in srgb, var(--eu-accent) 85%, transparent);
 }
@@ -91,7 +95,7 @@
   padding: 4px;
   border: 2px solid var(--eu-accent);
   border-radius: 10px;
-  background: rgba(14, 6, 3, 0.56);
+  background: var(--atf-glass);
   box-shadow:
     0 0 14px color-mix(in srgb, var(--eu-accent) 45%, transparent),
     inset 0 0 10px color-mix(in srgb, var(--eu-accent) 18%, transparent);
@@ -109,7 +113,7 @@
 .eu-atf-unit {
   font: 700 clamp(22px, 3vw, 32px)/0.92 var(--eva-telop), sans-serif;
   letter-spacing: 0.03em;
-  color: #ff9d4c;
+  color: var(--atf-hot);
 }
 
 .eu-atf-headline {
@@ -142,7 +146,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
-  color: #ff9a4a;
+  color: var(--atf-hot);
   text-shadow: 0 0 6px color-mix(in srgb, var(--eu-accent) 60%, transparent);
 }
 .eu-atf-tags {
@@ -156,7 +160,7 @@
   flex-direction: column;
   padding: 3px 8px 4px;
   border: 2px solid var(--eu-accent);
-  background: rgba(10, 4, 2, 0.62);
+  background: var(--atf-glass);
   box-shadow: 0 0 10px color-mix(in srgb, var(--eu-accent) 35%, transparent);
 }
 .eu-atf-tag-code {
@@ -177,7 +181,7 @@
   border: 2px solid var(--eu-accent);
   outline: 2px solid var(--eu-accent);
   outline-offset: 3px;
-  background: rgba(10, 4, 2, 0.62);
+  background: var(--atf-glass);
   box-shadow: 0 0 12px color-mix(in srgb, var(--eu-accent) 40%, transparent);
 }
 .eu-atf-alarm-line {

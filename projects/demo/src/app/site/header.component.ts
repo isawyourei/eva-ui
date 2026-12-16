@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, output, signal } from '@angular/core';
-import { EVA_THEMES, EvaPostService, EvaThemeService, type EvaTheme } from '@isawyourei/eva-ui';
+import { createEvaTheme, EVA_THEMES, EvaPostService, EvaThemeService, type EvaTheme, type EvaThemePreset } from '@isawyourei/eva-ui';
+import { DEMO_PRESETS } from '../theme-presets';
 import { SearchService } from './search.service';
 import { SiteRouter } from './router.service';
 
@@ -10,7 +11,7 @@ import { SiteRouter } from './router.service';
 @Component({
   selector: 'app-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:pointerdown)': 'outside($event)', '(document:keydown.escape)': 'fxOpen.set(false)' },
+  host: { '(document:pointerdown)': 'outside($event)', '(document:keydown.escape)': 'closeFx()' },
   template: `
     <header class="hd">
       <button type="button" class="hd-burger" aria-label="Menu" (click)="menu.emit()">☰</button>
@@ -22,12 +23,12 @@ import { SiteRouter } from './router.service';
         }
       </nav>
 
-      <button type="button" class="hd-search" (click)="search.show()">
+      <button type="button" class="hd-search" (click)="search.show()" (pointerenter)="search.loadCatalog()" (focus)="search.loadCatalog()">
         <span>Search…</span><kbd>{{ isMac ? '⌘K' : 'Ctrl K' }}</kbd>
       </button>
 
       <div class="hd-fx">
-        <button type="button" class="hd-fx-btn" [attr.aria-expanded]="fxOpen()" (click)="fxOpen.set(!fxOpen())">FX</button>
+        <button type="button" class="hd-fx-btn" [attr.aria-expanded]="fxOpen()" (click)="fxOpen() ? closeFx() : fxOpen.set(true)">FX</button>
         @if (fxOpen()) {
           <div class="hd-fx-pop" role="group" aria-label="FX">
             <p class="hd-fx-label">Theme</p>
@@ -44,6 +45,27 @@ import { SiteRouter } from './router.service';
                 </button>
               }
             </div>
+            <p class="hd-fx-label">Presets</p>
+            <div class="hd-themes">
+              @for (p of presets; track p.id) {
+                <button
+                  type="button"
+                  class="th-btn"
+                  [attr.data-theme-btn]="p.id"
+                  [attr.aria-pressed]="svc.preset()?.id === p.id"
+                  (click)="svc.setPreset(p)"
+                >
+                  {{ p.label.split(' ')[0] }}
+                </button>
+              }
+            </div>
+            <p class="hd-fx-label">Custom theme</p>
+            <div class="hd-custom">
+              <input class="hd-color" type="color" aria-label="Accent colour" [value]="custom()" (input)="onPick($event)" />
+              <code class="hd-hex">{{ custom() }}</code>
+              <button type="button" class="th-btn" data-theme-btn="custom" [attr.aria-pressed]="svc.preset()?.id === 'custom'" (click)="applyCustom()">Apply</button>
+            </div>
+            <p class="hd-fx-note hd-fx-note-top">Drag the picker to preview, then press Apply to keep it. One accent builds the whole palette. <a href="#/docs/theming">Theme editor →</a></p>
             <p class="hd-fx-label">Post-processing</p>
             <button
               type="button"
@@ -90,6 +112,11 @@ import { SiteRouter } from './router.service';
     .th-btn[aria-pressed='true'], .th-btn[aria-checked='true'] { color: var(--eu-accent-ink); background: var(--eu-accent); border-color: var(--eu-accent); }
     .th-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .hd-post { min-width: 56px; }
+    .hd-custom { display: flex; align-items: center; gap: 8px; }
+    .hd-color { width: 36px; height: 30px; padding: 0; background: none; border: 1.5px solid var(--eu-border-soft); cursor: pointer; }
+    .hd-hex { flex: 1; font: 400 12px/1 var(--eva-mono), monospace; color: var(--eu-muted); }
+    .hd-fx-note.hd-fx-note-top { margin: 8px 0 14px; }
+    .hd-fx-note a { color: var(--eu-accent); }
     .hd-fx-note { margin: 8px 0 0; font: 400 11px/1.4 var(--eva-mono), monospace; color: var(--eu-muted); }
     @media (max-width: 1000px) {
       .hd-nav { display: none; }
@@ -102,6 +129,7 @@ import { SiteRouter } from './router.service';
 })
 export class HeaderComponent {
   private readonly themeSvc = inject(EvaThemeService);
+  protected readonly svc = this.themeSvc;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly router = inject(SiteRouter);
   protected readonly search = inject(SearchService);
@@ -111,6 +139,8 @@ export class HeaderComponent {
   readonly menu = output<void>();
 
   protected readonly themes = EVA_THEMES;
+  protected readonly presets = DEMO_PRESETS;
+  protected readonly custom = signal('#2fd37a');
   protected readonly fxOpen = signal(false);
   protected readonly isMac = /Mac|iPhone|iPad/.test(navigator.platform);
   protected readonly nav = [
@@ -135,11 +165,33 @@ export class HeaderComponent {
     return this.themeSvc.preset() === null && this.themeSvc.theme() === id;
   }
 
+  /** Пипетка: тема меняется вживую, но не сохраняется — это только предпросмотр. */
+  protected onPick(e: Event): void {
+    this.custom.set((e.target as HTMLInputElement).value);
+    this.themeSvc.previewPreset(this.customPreset());
+  }
+
+  /** Apply: закрепляет цвет, сохраняет его (переживёт перезагрузку) и закрывает окно. */
+  protected applyCustom(): void {
+    this.themeSvc.setPreset(this.customPreset());
+    this.fxOpen.set(false);
+  }
+
+  /** Закрытие окна: непримённый предпросмотр откатывается. */
+  protected closeFx(): void {
+    this.themeSvc.cancelPreview();
+    this.fxOpen.set(false);
+  }
+
+  private customPreset(): EvaThemePreset {
+    return createEvaTheme({ id: 'custom', label: 'Custom', accent: this.custom(), base: this.themeSvc.theme() });
+  }
+
   protected setTheme(id: EvaTheme): void {
     this.themeSvc.setTheme(id);
   }
 
   protected outside(e: PointerEvent): void {
-    if (this.fxOpen() && !this.host.nativeElement.querySelector('.hd-fx')?.contains(e.target as Node)) this.fxOpen.set(false);
+    if (this.fxOpen() && !this.host.nativeElement.querySelector('.hd-fx')?.contains(e.target as Node)) this.closeFx();
   }
 }

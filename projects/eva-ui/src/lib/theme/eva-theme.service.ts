@@ -3,6 +3,8 @@ import { EVA_DEFAULT_THEME, evaDataTheme, evaIsFui, type EvaSkinTheme, type EvaT
 import type { EvaThemePreset } from './eva-theme-preset';
 
 const STORAGE_KEY = 'eva-ui:theme';
+/** Полное описание пресета, которого нет в реестре (например, собранного пользователем через `createEvaTheme`). */
+const CUSTOM_KEY = 'eva-ui:theme-custom';
 
 /** Настройки темы приложения; задаются через {@link provideEvaTheme}. */
 export interface EvaThemeConfig {
@@ -63,8 +65,29 @@ export class EvaThemeService {
     this.restore(def);
   }
 
+  /** Снимок темы до предпросмотра; `null`, пока предпросмотр не идёт. */
+  private beforePreview: { readonly builtin: EvaTheme; readonly preset: EvaThemePreset | null } | null = null;
+
+  /**
+   * Временно показывает пресет, не сохраняя его (живой предпросмотр, например с пипетки).
+   * Закрепляется вызовом {@link setPreset}, откатывается вызовом {@link cancelPreview}.
+   */
+  previewPreset(preset: EvaThemePreset): void {
+    this.beforePreview ??= { builtin: this.builtin(), preset: this.active() };
+    this.active.set(preset);
+  }
+
+  /** Возвращает тему, которая была до предпросмотра. Без предпросмотра ничего не делает. */
+  cancelPreview(): void {
+    if (!this.beforePreview) return;
+    this.builtin.set(this.beforePreview.builtin);
+    this.active.set(this.beforePreview.preset);
+    this.beforePreview = null;
+  }
+
   /** Выбирает встроенную тему и запоминает её. */
   setTheme(theme: EvaTheme): void {
+    this.beforePreview = null;
     this.builtin.set(theme);
     this.active.set(null);
     this.save(theme);
@@ -72,9 +95,11 @@ export class EvaThemeService {
 
   /** Применяет пресет (и регистрирует его для восстановления) и запоминает выбор. */
   setPreset(preset: EvaThemePreset): void {
+    this.beforePreview = null;
     this.registry.set(preset.id, preset);
     this.active.set(preset);
     this.save(preset.id);
+    this.saveCustom(preset);
   }
 
   private restore(def: EvaTheme | EvaThemePreset | undefined): void {
@@ -87,10 +112,38 @@ export class EvaThemeService {
       }
     }
     if (saved && isEvaTheme(saved)) return void this.builtin.set(saved);
-    const preset = saved ? this.registry.get(saved) : undefined;
+    const preset = saved ? (this.registry.get(saved) ?? this.loadCustom(saved)) : undefined;
     if (preset) return void this.active.set(preset);
     if (typeof def === 'string') this.builtin.set(def);
     else if (def) this.active.set(def);
+  }
+
+  /** Пресет вне реестра хранится целиком (id + переменные), иначе после перезагрузки его не восстановить. */
+  private saveCustom(preset: EvaThemePreset): void {
+    if (this.config.persist === false) return;
+    const known = (this.config.presets ?? []).some((p) => p.id === preset.id) || (typeof this.config.default !== 'string' && this.config.default?.id === preset.id);
+    try {
+      if (known) localStorage.removeItem(CUSTOM_KEY);
+      else localStorage.setItem(CUSTOM_KEY, JSON.stringify(preset));
+    } catch {
+      /* хранилище недоступно */
+    }
+  }
+
+  private loadCustom(id: string): EvaThemePreset | undefined {
+    try {
+      const raw = localStorage.getItem(CUSTOM_KEY);
+      if (!raw) return undefined;
+      const p: unknown = JSON.parse(raw);
+      if (!p || typeof p !== 'object') return undefined;
+      const { id: pid, label, base, vars } = p as Partial<EvaThemePreset>;
+      if (pid !== id || typeof label !== 'string' || !base || !isEvaTheme(base) || !vars || typeof vars !== 'object') return undefined;
+      const clean: Record<string, string> = {};
+      for (const [k, v] of Object.entries(vars)) if (k.startsWith('--eu-') && typeof v === 'string') clean[k] = v;
+      return { id: pid, label, base, vars: clean };
+    } catch {
+      return undefined;
+    }
   }
 
   private save(id: string): void {

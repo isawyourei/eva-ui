@@ -15,7 +15,7 @@
   --tm-muted: var(--eu-muted, color-mix(in srgb, var(--eu-ink) 64%, transparent));
   --tm-mint: var(--eu-mint, #4ff588);
   --tm-blue: var(--eu-blue);
-  --tm-yellow: #f5c82e;
+  --tm-yellow: var(--eu-warn);
   --tm-red: var(--eu-alert, #f02e22);
   position: relative;
   display: flex;
@@ -649,7 +649,6 @@
   --tm-muted: rgba(244, 244, 245, 0.56);
   --tm-mint: #98a6f0;
   --tm-blue: #6e7ee0;
-  --tm-yellow: #e8c44a;
   --tm-red: #e84125;
   border: 0;
   box-shadow: none;
@@ -766,7 +765,6 @@
   --tm-muted: rgba(244, 244, 245, 0.56);
   --tm-mint: #d4d4d4;
   --tm-blue: #e5e5e5;
-  --tm-yellow: #dcdcdc;
   --tm-red: #ffffff;
 }
 

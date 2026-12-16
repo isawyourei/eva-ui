@@ -83,13 +83,43 @@ export class PvBadgeComponent {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="grid">
+      <eva-card variant="episode" kicker="第 3 話" kanji="使徒 襲来" subtitle="ANGEL ATTACK" />
+      <eva-card variant="monolith" top="SOUND ONLY" number="01" label="MONOLITH" />
+      <eva-card variant="chamber" code="MAGI-01" name="MELCHIOR" verdict="APPROVED" vote="approved" />
+    </div>
+  `,
+  styles: `.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }`,
+})
+export class PvCardComponent {}
+
+@Component({
+  selector: 'pv-card-panel',
+  imports: [EvaCardComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div class="grid">
       <eva-card heading="Reactor"><p class="out">Output is stable.</p></eva-card>
       <eva-card><p class="out">A card without a heading.</p></eva-card>
     </div>
   `,
   styles: `.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); } ${OUT}`,
 })
-export class PvCardComponent {}
+export class PvCardPanelComponent {}
+
+@Component({
+  selector: 'pv-card-chamber',
+  imports: [EvaCardComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div class="grid">
+      <eva-card variant="chamber" code="MAGI-01" name="MELCHIOR" verdict="APPROVED" vote="approved" />
+      <eva-card variant="chamber" code="MAGI-02" name="BALTHASAR" verdict="DELIBERATING" vote="deliberating" />
+      <eva-card variant="chamber" code="MAGI-03" name="CASPER" verdict="REJECTED" vote="rejected" />
+    </div>
+  `,
+  styles: `.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }`,
+})
+export class PvCardChamberComponent {}
 
 @Component({
   selector: 'pv-collapsible',

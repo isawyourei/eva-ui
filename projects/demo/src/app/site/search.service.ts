@@ -1,5 +1,5 @@
 import { computed, Injectable, signal } from '@angular/core';
-import { DOCS } from '../catalog';
+import type { ComponentDoc } from '../catalog/types';
 import { ALL_PAGES, type SitePage } from './site-map';
 
 /** Запись поискового индекса. */
@@ -28,8 +28,13 @@ function pageEntry(p: SitePage): SearchEntry {
   };
 }
 
-/** Индекс строится по каталогу страниц и данным компонентов: страницы, примеры, свойства API. */
-function buildIndex(): readonly SearchEntry[] {
+/** Индекс страниц без данных компонентов: доступен сразу, не тянет каталог в `main`. */
+function buildPageIndex(): readonly SearchEntry[] {
+  return ALL_PAGES.map(pageEntry);
+}
+
+/** Полный индекс: страницы, примеры и свойства API из каталога `docs` (грузится лениво). */
+function buildIndex(DOCS: Readonly<Record<string, ComponentDoc>>): readonly SearchEntry[] {
   const entries: SearchEntry[] = ALL_PAGES.map(pageEntry);
   for (const page of ALL_PAGES) {
     const slug = page.path.split('/')[1];
@@ -64,7 +69,9 @@ function buildIndex(): readonly SearchEntry[] {
 /** Состояние и логика поиска ⌘K. */
 @Injectable({ providedIn: 'root' })
 export class SearchService {
-  private readonly index = buildIndex();
+  /** До загрузки каталога — только страницы; после первого `show()` — полный индекс. */
+  private readonly index = signal<readonly SearchEntry[]>(buildPageIndex());
+  private catalogRequested = false;
   private readonly isOpen = signal(false);
   /** Диалог открыт. */
   readonly open = this.isOpen.asReadonly();
@@ -74,9 +81,10 @@ export class SearchService {
   /** Результаты: все слова запроса должны встретиться; заголовок, начало заголовка и тип записи влияют на порядок. */
   readonly results = computed<readonly SearchEntry[]>(() => {
     const words = this.query().toLowerCase().split(/\s+/).filter(Boolean);
-    if (words.length === 0) return this.index.filter((e) => e.weight === 0).slice(0, 12);
+    const index = this.index();
+    if (words.length === 0) return index.filter((e) => e.weight === 0).slice(0, 12);
     const scored: { e: SearchEntry; score: number }[] = [];
-    for (const e of this.index) {
+    for (const e of index) {
       if (!words.every((w) => e.haystack.includes(w))) continue;
       const title = e.title.toLowerCase();
       let score = e.weight * 10;
@@ -93,6 +101,18 @@ export class SearchService {
   show(): void {
     this.query.set('');
     this.isOpen.set(true);
+    this.loadCatalog();
+  }
+
+  /** Подгружает каталог компонентов отдельным чанком (один раз) и перестраивает индекс. */
+  loadCatalog(): void {
+    if (this.catalogRequested) return;
+    this.catalogRequested = true;
+    import('../catalog')
+      .then((m) => this.index.set(buildIndex(m.DOCS)))
+      .catch(() => {
+        this.catalogRequested = false;
+      });
   }
 
   hide(): void {

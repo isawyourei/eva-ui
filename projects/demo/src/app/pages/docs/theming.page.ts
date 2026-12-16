@@ -1,15 +1,24 @@
+import { CdkConnectedOverlay, CdkOverlayOrigin, type ConnectedPosition } from '@angular/cdk/overlay';
 import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, ElementRef, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   createEvaTheme,
   EVA_THEMES,
+  EVA_TOKEN_VARS,
   EvaBadgeComponent,
   EvaButtonDirective,
   EvaCheckboxComponent,
+  EvaInputDirective,
+  EvaOverlayThemeDirective,
+  EvaPostService,
   EvaTableComponent,
   EvaThemeService,
+  parseEvaColor,
+  readEvaTokens,
+  rgbaCss,
   type EvaTheme,
   type EvaThemePreset,
+  type EvaTokens,
 } from '@isawyourei/eva-ui';
 import { CodeBlockComponent } from '../../shared/code-block.component';
 import { PageTitleComponent } from '../../shared/page-title.component';
@@ -52,10 +61,14 @@ const TOKEN_LIST: readonly (readonly [string, boolean, string])[] = [
 @Component({
   selector: 'app-theming-page',
   imports: [
+    CdkConnectedOverlay,
+    CdkOverlayOrigin,
     FormsModule,
     EvaBadgeComponent,
     EvaButtonDirective,
     EvaCheckboxComponent,
+    EvaInputDirective,
+    EvaOverlayThemeDirective,
     EvaTableComponent,
     CodeBlockComponent,
     PageTitleComponent,
@@ -149,13 +162,92 @@ const TOKEN_LIST: readonly (readonly [string, boolean, string])[] = [
       </p>
       <app-code-block [code]="postCode" />
 
+      <h3 id="post-layer-live">Post layer and service</h3>
+      <p>
+        <code>eva-shell</code> mounts <code>eva-post-layer</code> itself; it draws only in Modern and Mono, with WebGPU, while
+        <code>EvaPostService.enabled()</code> is true. The readout below is live: switch the theme above, or press <code>P</code>.
+      </p>
+      <div class="ex">
+        <div class="ex-row">
+          <button evaButton type="button" (click)="post.toggle()">Toggle post-processing</button>
+          <eva-badge>enabled: {{ post.enabled() }}</eva-badge>
+          <eva-badge>supported: {{ post.supported() }}</eva-badge>
+          <eva-badge>failed: {{ post.failed() }}</eva-badge>
+          <eva-badge>layer drawn: {{ layerDrawn() }}</eva-badge>
+        </div>
+        <p class="ex-note">
+          Without WebGPU <code>supported</code> is false and the layer stays unmounted; nothing else on the page changes.
+        </p>
+      </div>
+      <app-code-block [code]="postLayerCode" />
+
       <h2 id="extras">Extras</h2>
-      <ul>
-        <li><code>[evaOverlayTheme]</code> — carries the theme into CDK overlays rendered outside <code>eva-shell</code>.</li>
-        <li><code>eva-field</code> and <code>eva-multi-select</code> — form pieces that have no counterpart in the original.</li>
-        <li><code>parseEvaColor</code>, <code>readEvaTokens</code> — read tokens from TypeScript, e.g. for canvas drawing.</li>
-      </ul>
+      <h3 id="overlay-theme">Overlay theme</h3>
+      <p>
+        CDK overlays render in <code>body</code>, outside <code>eva-shell</code>, so they get no tokens by themselves.
+        Put <code>[evaOverlayTheme]</code> on the panel root: it copies the theme, preset variables and
+        <code>data-fui</code> onto it. Open both panels below and switch the theme to compare.
+      </p>
+      <div class="ex">
+        <div class="ex-row">
+          <button evaButton type="button" cdkOverlayOrigin #withOrigin="cdkOverlayOrigin" (click)="themedOpen.set(!themedOpen())">
+            With evaOverlayTheme
+          </button>
+          <button evaButton type="button" cdkOverlayOrigin #plainOrigin="cdkOverlayOrigin" (click)="plainOpen.set(!plainOpen())">
+            Without
+          </button>
+        </div>
+      </div>
+      <ng-template
+        cdkConnectedOverlay
+        [cdkConnectedOverlayOrigin]="withOrigin"
+        [cdkConnectedOverlayOpen]="themedOpen()"
+        [cdkConnectedOverlayPositions]="overlayPositions"
+        (overlayOutsideClick)="themedOpen.set(false)"
+        (detach)="themedOpen.set(false)"
+      >
+        <div evaOverlayTheme class="ov-panel">Themed panel: tokens, fonts and the current preset apply.</div>
+      </ng-template>
+      <ng-template
+        cdkConnectedOverlay
+        [cdkConnectedOverlayOrigin]="plainOrigin"
+        [cdkConnectedOverlayOpen]="plainOpen()"
+        [cdkConnectedOverlayPositions]="overlayPositions"
+        (overlayOutsideClick)="plainOpen.set(false)"
+        (detach)="plainOpen.set(false)"
+      >
+        <div class="ov-panel">Plain panel: no --eu-* variables here, only the CSS fallbacks.</div>
+      </ng-template>
+      <app-code-block [code]="overlayCode" />
+
+      <h3 id="tokens-api">Reading tokens from TypeScript</h3>
+      <p>
+        <code>readEvaTokens(el)</code> returns every colour token as RGBA, ready for a canvas. The table follows the active
+        theme. <code>parseEvaColor</code> is the fast parser behind it: <code>#hex</code>, <code>rgb()</code>,
+        <code>color(srgb …)</code>; anything else gives <code>null</code>.
+      </p>
+      <div class="ex">
+        <div class="tk">
+          @for (t of tsTokens(); track t.key) {
+            <div class="tk-item">
+              <span class="sw" [style.background]="t.css"></span>
+              <code>{{ t.key }}</code>
+              <span class="tk-val">{{ t.css }}</span>
+            </div>
+          }
+        </div>
+        <label class="ex-row">
+          <span class="ed-lbl">parseEvaColor</span>
+          <input evaInput type="text" [value]="colorInput()" (input)="onColorInput($event)" aria-label="Colour string" />
+          <code>{{ parsedColor() }}</code>
+        </label>
+      </div>
       <app-code-block [code]="tokensTsCode" />
+
+      <h3 id="more-extras">Also exported</h3>
+      <ul>
+        <li><code>eva-field</code> and <code>eva-multi-select</code> — form pieces that have no counterpart in the original.</li>
+      </ul>
     </div>
     <app-pager />
   `,
@@ -172,6 +264,15 @@ const TOKEN_LIST: readonly (readonly [string, boolean, string])[] = [
     .ed-color:disabled { opacity: 0.4; cursor: not-allowed; }
     .sw { display: inline-block; width: 44px; height: 16px; border: 1px solid var(--eu-border-soft); vertical-align: middle; }
     eva-table { display: block; margin-bottom: 18px; max-width: 980px; }
+    .ex { display: flex; flex-direction: column; gap: 12px; padding: 16px; margin-bottom: 18px; max-width: 980px; background: var(--eu-surface); border: 1.5px solid var(--eu-border-soft); }
+    .ex-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; }
+    .ex-note { margin: 0; font: 400 12.5px/1.5 var(--eva-mono), monospace; color: var(--eu-muted); }
+    .tk { display: grid; gap: 8px 16px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+    .tk-item { display: flex; align-items: center; gap: 8px; min-width: 0; font: 400 12px/1.2 var(--eva-mono), monospace; }
+    .tk-item code { color: var(--eu-accent); }
+    .tk-val { color: var(--eu-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* Панели оверлея живут вне темы: запасные значения нужны, чтобы показать «без директивы» */
+    .ov-panel { max-width: 280px; padding: 12px 14px; font: 400 12.5px/1.5 var(--eva-mono, monospace); background: var(--eu-surface, #fff); color: var(--eu-ink, #111); border: 1.5px solid var(--eu-border, #999); }
   `,
 })
 export class ThemingPageComponent {
@@ -222,9 +323,51 @@ post.enabled();         // Signal<boolean>
 post.supported();       // Signal<boolean>: WebGPU present and no failure
 post.toggle();          // also the "P" key; stored in localStorage['eva-ui:post']`;
 
-  protected readonly tokensTsCode = `import { readEvaTokens } from '@isawyourei/eva-ui';
+  protected readonly postLayerCode = `// automatic: eva-shell hosts <eva-post-layer>.
+// Standalone: first child of a positioned container; theme defaults to EvaThemeService.
+<div style="position: relative">
+  <eva-post-layer theme="modern" />
+  …
+</div>
 
-const tokens = readEvaTokens(shellElement);   // parsed --eu-* values, e.g. for a canvas`;
+const post = inject(EvaPostService);
+post.setEnabled(false);   // stored in localStorage['eva-ui:post']`;
+
+  protected readonly overlayCode = `<ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="origin" [cdkConnectedOverlayOpen]="open()">
+  <div evaOverlayTheme class="my-panel">…</div>   <!-- tokens, fonts, data-fui -->
+</ng-template>`;
+
+  protected readonly tokensTsCode = `import { parseEvaColor, readEvaTokens } from '@isawyourei/eva-ui';
+
+const tokens = readEvaTokens(shellElement);   // { accent: [r, g, b, a], alert, … }
+ctx.fillStyle = \`rgba(\${tokens.accent.join(', ')})\`;
+
+parseEvaColor('#0af');             // [0, 170, 255, 1]
+parseEvaColor('color-mix(…)');     // null: normalise through a canvas instead`;
+
+  protected readonly overlayPositions: ConnectedPosition[] = [
+    { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 6 },
+    { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -6 },
+  ];
+
+  protected readonly post = inject(EvaPostService);
+  protected readonly themedOpen = signal(false);
+  protected readonly plainOpen = signal(false);
+
+  /** Рисуется ли слой сейчас: тема Modern/Mono, WebGPU и включённый сервис. */
+  protected readonly layerDrawn = computed(() => {
+    const t = this.svc.theme();
+    return (t === 'modern' || t === 'mono') && this.post.enabled() && this.post.supported();
+  });
+
+  /** Токены `readEvaTokens`, пересчитываются вместе с таблицей. */
+  protected readonly tsTokens = signal<readonly { key: string; css: string }[]>([]);
+
+  protected readonly colorInput = signal('#0af');
+  protected readonly parsedColor = computed(() => {
+    const c = parseEvaColor(this.colorInput());
+    return c ? `[${c.join(', ')}]` : 'null';
+  });
 
   constructor() {
     /* Перечитываем токены после того, как eva-shell применит новую тему к DOM. */
@@ -236,8 +379,19 @@ const tokens = readEvaTokens(shellElement);   // parsed --eu-* values, e.g. for 
         this.tokens.set(
           TOKEN_LIST.map(([name, swatch, desc]) => ({ name, swatch, desc, value: style.getPropertyValue(name).trim() })),
         );
+        const read = readEvaTokens(this.host.nativeElement);
+        this.tsTokens.set(
+          (Object.keys(EVA_TOKEN_VARS) as (keyof EvaTokens)[]).map((key) => {
+            const c = read[key];
+            return { key, css: c ? rgbaCss(c) : 'null' };
+          }),
+        );
       },
     });
+  }
+
+  protected onColorInput(e: Event): void {
+    this.colorInput.set((e.target as HTMLInputElement).value);
   }
 
   protected isBuiltinActive(id: EvaTheme): boolean {

@@ -47,19 +47,19 @@
 
 ### Задача 1. Card (блок B)
 Цель: `eva-card` должен выглядеть как Card оригинала (https://www.ff.bio/ui/evangelion/components/card). Сейчас это одна универсальная панель (`projects/eva-ui/src/lib/card/eva-card.component.ts`, стили `.eva-card*` в `projects/eva-ui/styles/eva-extra.css`), а у оригинала три архетипа: `episode`, `monolith`, `chamber` и атрибут `data-vote`.
-- [ ] Прочитать страницу оригинала (WebFetch блокирует домен ff.bio; если не откроется — спросить пользователя про скриншот или текст страницы, не выдумывать вид). Результат свести в короткое описание архетипов.
-- [ ] Спроектировать API: вход `variant: 'episode' | 'monolith' | 'chamber'` (по умолчанию — сегодняшний вид, чтобы не ломать потребителей), `vote`, слоты/входы заголовка, номера, кандзи — по оригиналу. Показать план пользователю до правок.
-- [ ] Реализовать компонент и стили на токенах `--eu-*` (никаких жёстких цветов; темы Original/Modern/Mono). Добавить спеки в `projects/eva-ui/src/lib/` и запись в `CHANGELOG.md`.
-- [ ] Обновить страницу `components/card` в демо: превью по архетипам, Examples, таблица API (`projects/demo/src/app/previews/display.previews.ts`, `projects/demo/src/app/catalog/docs/display.docs.ts`).
-- Осторожно: `eva-card` используется в вебе бота — `rei-discord-bot/web/src/app/pages/overview.page.ts` и `web/src/styles.less`. Старый вид (`<eva-card heading="…">`) должен остаться по умолчанию; после правки собрать `web` бота и убедиться, что страница Overview выглядит как раньше.
+- [x] Прочитать страницу оригинала (WebFetch блокирует домен ff.bio; если не откроется — спросить пользователя про скриншот или текст страницы, не выдумывать вид). Результат свести в короткое описание архетипов.
+- [x] Спроектировать API: вход `variant: 'episode' | 'monolith' | 'chamber'` (по умолчанию — сегодняшний вид, чтобы не ломать потребителей), `vote`, слоты/входы заголовка, номера, кандзи — по оригиналу. Показать план пользователю до правок.
+- [x] Реализовать компонент и стили на токенах `--eu-*` (никаких жёстких цветов; темы Original/Modern/Mono). Добавить спеки в `projects/eva-ui/src/lib/` и запись в `CHANGELOG.md`.
+- [x] Обновить страницу `components/card` в демо: превью по архетипам, Examples, таблица API (`projects/demo/src/app/previews/display.previews.ts`, `projects/demo/src/app/catalog/docs/display.docs.ts`).
+- Выполнено 2026-12-16: `variant`/`vote`, стили архетипов из `evangelion.css`, спеки (170 тестов), демо. Оригинал ff.bio не открывался — вид взят из уже перенесённого CSS; сверка — задача 4. `web` бота собирается. Осторожно: `eva-card` используется в вебе бота — `rei-discord-bot/web/src/app/pages/overview.page.ts` и `web/src/styles.less`. Старый вид (`<eva-card heading="…">`) должен остаться по умолчанию; после правки собрать `web` бота и убедиться, что страница Overview выглядит как раньше.
 
 ### Задача 2. Мелкие доработки библиотеки (блок B)
-- [ ] `readout` у `EvaWaveformComponent` и `contained` у `EvaAlertFlashComponent`: добавить `{ transform: booleanAttribute }` (сейчас голый атрибут `contained` не работает). Проверить использование в демо и в вебе бота.
-- [ ] Страницы Docs: показать `EvaOverlayThemeDirective`, `EvaPostLayerComponent`/`EvaPostService`, `EvaTokens` (`parseEvaColor`, `readEvaTokens`) — раздел «Extras» на `docs/theming` уже есть, но без живых примеров.
-- [ ] Остатки жёстких цветов (по желанию): `--cd-beam` в `evangelion.css`, декоративные оттенки HexField, `--tm-yellow`, `FALLBACK` в `eva-topo-map.component.ts`.
+- [x] `readout` у `EvaWaveformComponent` и `contained` у `EvaAlertFlashComponent`: добавить `{ transform: booleanAttribute }` (сейчас голый атрибут `contained` не работает). Проверить использование в демо и в вебе бота.
+- [x] Страницы Docs: показать `EvaOverlayThemeDirective`, `EvaPostLayerComponent`/`EvaPostService`, `EvaTokens` (`parseEvaColor`, `readEvaTokens`). Выполнено 2026-12-16: на `docs/theming` живые примеры (панели оверлея с директивой и без, состояние `EvaPostService`, таблица `readEvaTokens`, поле `parseEvaColor`).
+- [x] Остатки жёстких цветов. Выполнено 2026-12-16: `--cd-beam` строится из `--cd-col`/`--eu-alert`/`--eu-mint`; полоса, табличка и подсветка HexField — `color-mix` от `--eu-accent`/`--eu-bg`; `--tm-yellow` = `--eu-warn` (в Modern/Mono наследуется от темы); `FALLBACK` TopoMap берётся из `EVA_TOKEN_DEFAULTS`. В `EvaTokens` добавлено поле `warn` (`--eu-warn`), жёлтый тон `buildTopoSkin` читает его. Не тронуты: статические палитры `ORIGINAL/MODERN/MONO_SKIN` в скинах — это значения React-кита для встроенных тем.
 
 ### Задача 3. Производительность демо
-- [ ] Initial-бандл production вырос с 570 до ~860 kB: поиск ⌘K (`site/search.service.ts`) импортирует каталог данных всех компонентов (`catalog/index.ts`) прямо в `main`. Вынести индекс поиска в ленивый чанк (динамический `import()` при первом открытии ⌘K или при первом фокусе на кнопке поиска). Цель — вернуться к ≈600 kB initial. Проверить: ⌘K по-прежнему находит страницы, примеры и свойства.
+- [x] (792 kB вместо ≈600 — см. итог ниже) Initial-бандл production вырос с 570 до ~860 kB: поиск ⌘K (`site/search.service.ts`) импортирует каталог данных всех компонентов (`catalog/index.ts`) прямо в `main`. Вынести индекс поиска в ленивый чанк (динамический `import()` при первом открытии ⌘K или при первом фокусе на кнопке поиска). Цель — вернуться к ≈600 kB initial. Сделано 2026-12-16: каталог грузится динамическим `import('../catalog')` при ⌘K/наведении на кнопку; initial 864 → 792 kB (main 624 kB). До ≈600 не дошло: остаток — каркас сайта, `site-map`, `component-index`, стили 168 kB; дальше резать нужно отдельно. Проверить: ⌘K по-прежнему находит страницы, примеры и свойства.
 
 ### Задача 4. Сверка с оригиналом (нужен доступ к ff.bio)
 Тексты страниц и раскладка Overview/Typeset/`sync-block` писались по `DEMO_MAP.md` и коду библиотеки, оригинал вживую не открывался (WebFetch блокирует домен). Если у пользователя есть доступ (скриншоты, сохранённый HTML) — сверить и поправить:
@@ -89,19 +89,16 @@
 - Ограничения: не менять `projects/eva-ui` без необходимости; не запускать лишние `ng serve` (порт 4300; проверять занятость); headless-скрипты — по правилам CLAUDE.md (`try/finally`, `process.exit(0)`, флаги `--disable-gpu --disable-dev-shm-usage --no-sandbox`, снос `chrome.exe` с `cdp-prof`).
 
 ### B. Мелкие доработки библиотеки
-- [ ] `readout` у `EvaWaveformComponent` и `contained` у `EvaAlertFlashComponent` принимают `boolean` без `booleanAttribute` — выровнять с остальными input'ами (иначе нельзя писать голый атрибут).
-- [ ] Убрать остатки жёстких цветов, если захотим довести до конца: `--cd-beam` в `evangelion.css`, декоративные оттенки HexField, `--tm-yellow`, `FALLBACK` в `eva-topo-map.component.ts`.
-- [ ] Не показаны в демо: `EvaOverlayThemeDirective`, `EvaPostLayerComponent`/`EvaPostService`, утилиты `EvaTokens` (`parseEvaColor`, `readEvaTokens`).
+- [x] `readout` у `EvaWaveformComponent` и `contained` у `EvaAlertFlashComponent` принимают `boolean` без `booleanAttribute` — выровнять с остальными input'ами (иначе нельзя писать голый атрибут).
+- [x] Убрать остатки жёстких цветов — см. задачу 2.
+- [x] Показаны в демо: `EvaOverlayThemeDirective`, `EvaPostLayerComponent`/`EvaPostService`, утилиты `EvaTokens` — `docs/theming`.
 - [ ] Визуальная проверка пользователем: маркеры TopoMap по пресетам (Crimson — белый, Cyan — оранжевый, Violet — жёлто-зелёный), geo-рельеф, fullscreen.
 - [x] У аккордеона не открываются 3 и далее элементы — причина была в демо: 3-й элемент стоял с `[disabled]`; в библиотеке аккордеон работает (проверено headless)
-- [ ] Блок CARD - вообще не похож на CARD оригинала — см. «Следующие шаги», задача 1
+- [x] Блок CARD - вообще не похож на CARD оригинала — см. «Следующие шаги», задача 1
 - [x] У FLOW при перетаскивание выделяется текст — `user-select: none` на `.react-flow` (проверено: computed style)
 - [ ] У WAVEFORM не работает ползунок — в новом демо не воспроизводится: synthetic pointer-события двигают `phase` +12 → +40 и меняют показание; проверить мышью в браузере
 - [x] У  AlertFlash текст ALERT при появление перекрывает полоску и слово "TEST", они не синхонизированы — исправлено в `evangelion-alert-flash.css` (два keyframes без перекрытия); визуально не проверено
-- [ ] Ошибки из консоли:
-	    5:4300/#/forms:1 Uncaught (in promise) Error: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was received
-		8:4300/#/content:1 Uncaught (in promise) Error: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was received
-		11:4300/#/sync:1 Uncaught (in promise) Error: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was received
+- [x] Ошибки из консоли («A listener indicated an asynchronous response… message channel closed»): закрыто 2026-12-16 — это сообщение расширения браузера (слушатель `runtime.onMessage`), не код демо. В headless-прогоне 54 страниц без расширений его нет; остаются только `console.warning` про отсутствие WebGPU-адаптера в headless и verbose-подсказка Chrome про поле пароля вне формы.
 
 ### C. Шаг 4. Публикация (только по команде пользователя; публичный репозиторий — когда «прям все перенесли»)
 - [ ] Решение пользователя: когда публиковать `0.1.0`; наличие npm-аккаунта/организации `isawyourei` и токена.

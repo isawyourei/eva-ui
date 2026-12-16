@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -147,7 +148,7 @@ export class EvaAlertFlashComponent {
   /** Через сколько мс вызвать `done`; `null` — пока `open` не станет false. */
   readonly duration = input<number | null>(null);
   /** Нарисовать внутри родительского блока, а не на весь экран. */
-  readonly contained = input(false);
+  readonly contained = input(false, { transform: booleanAttribute });
   /** Вызывается по таймеру или по Escape (только в полноэкранном режиме). */
   readonly done = output<void>();
 

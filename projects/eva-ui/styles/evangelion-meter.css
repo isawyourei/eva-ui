@@ -32,6 +32,7 @@
 
 .eu-mtr .eu-mtr-fill { background: var(--mtr-c); }
 .eu-mtr-val { margin-inline-start: auto; }
+.eu-mtr, .eu-mtr-box { box-sizing: border-box; }
 
 /* ---- the optional framed box ----------------------------------------------- */
 .eu-mtr-box.eu-life-box { padding: 12px 14px 14px; }
@@ -115,7 +116,7 @@
 }
 
 /* ---- level bars ------------------------------------------------------------ */
-.eu-mtr-lb { display: flex; flex-direction: column; width: 100%; }
+.eu-mtr-lb { display: flex; flex-direction: column; width: 100%; box-sizing: border-box; min-width: 0; }
 .eu-mtr-lb > .eu-life-head { gap: 12px; }
 .eu-mtr-lb-plot {
   position: relative;
