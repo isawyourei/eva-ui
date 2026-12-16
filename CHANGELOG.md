@@ -4,10 +4,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
-## [0.1.1] - 2026-12-16
+## [0.1.2] - 2026-12-16
 
 ### Changed
-- No changes to the library code. First release published from CI through npm trusted publishing (OIDC) with provenance; `0.1.0` was published by hand.
+- No changes to the library code. First release published from CI through npm trusted publishing (OIDC) with provenance; `0.1.0` was published by hand. `0.1.1` was never published: its CI run failed on tests.
+
+### Fixed
+- Unit tests: the `eva-waveform` spec leaked its global `IntersectionObserver` stub (without `unobserve`) into other specs, which made `eva-sync-block` fail on cleanup depending on how files were split between workers. Stubs are now restored after each test and the stub objects have the full API.
 
 ## [0.1.0] - 2026-12-16
 

@@ -10,14 +10,20 @@ function stubBrowser(): void {
     addEventListener: () => undefined,
     removeEventListener: () => undefined,
   }));
-  vi.stubGlobal('ResizeObserver', class { observe(): void { /* заглушка */ } disconnect(): void { /* заглушка */ } });
-  vi.stubGlobal('IntersectionObserver', class { observe(): void { /* заглушка */ } disconnect(): void { /* заглушка */ } });
+  vi.stubGlobal('ResizeObserver', class { observe(): void { /* заглушка */ } unobserve(): void { /* заглушка */ } disconnect(): void { /* заглушка */ } });
+  vi.stubGlobal('IntersectionObserver', class { observe(): void { /* заглушка */ } unobserve(): void { /* заглушка */ } disconnect(): void { /* заглушка */ } });
   vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(0);
 }
 
 describe('eva-waveform', () => {
   beforeEach(() => {
     stubBrowser();
+  });
+
+  // заглушки глобальные: без снятия они протекают в другие спеки того же воркера (например, sync-block)
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it('ставит тревогу при |phase| выше допуска и показывает знаковое значение', () => {

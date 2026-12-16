@@ -14,7 +14,21 @@ class HostComponent {}
 })
 class MinimalHostComponent {}
 
+/** Полная заглушка наблюдателя: тест не должен зависеть от глобалей, оставленных соседними спеками. */
+class FakeObserver {
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+}
+
 describe('eva-sync-block', () => {
+  beforeEach(() => {
+    vi.stubGlobal('IntersectionObserver', FakeObserver);
+    vi.stubGlobal('ResizeObserver', FakeObserver);
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
   it('рисует шапку, четыре показателя и три части на собственной модели', () => {
     const f = TestBed.createComponent(HostComponent);
     f.detectChanges();
