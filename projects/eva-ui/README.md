@@ -1,64 +1,58 @@
-# EvaUi
+# @isawreirecently/eva-ui
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Angular-библиотека компонентов в стиле [Evangelion UI](https://www.ff.bio/ui/evangelion) (MIT).
+Standalone-компоненты, signals, OnPush; формы — через `ControlValueAccessor`. Три встроенные темы, свои темы из одного цвета, canvas-компоненты (HexField, Waveform, TopoMap в 3D), слой пост-обработки на WebGPU.
 
-## Code scaffolding
+## Установка
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+```
+npm i @isawreirecently/eva-ui @angular/cdk
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Нужен Angular 22+. Для 3D-режима TopoMap дополнительно `npm i three` (необязательная peer-зависимость, грузится лениво).
 
-```bash
-ng generate --help
+## Подключение
+
+`angular.json` → `styles`:
+
+```json
+"node_modules/@isawreirecently/eva-ui/styles/eva-ui.css"
 ```
 
-## Building
+Обёртка приложения (раздаёт токены темы):
 
-To build the library, run:
-
-```bash
-ng build eva-ui
+```html
+<eva-shell contents> <router-outlet /> </eva-shell>
+<eva-toast-outlet />
 ```
 
-This command will compile your project, and the build artifacts will be placed in the `dist/` directory.
-
-### Publishing the Library
-
-Once the project is built, you can publish your library by following these steps:
-
-1. Navigate to the `dist` directory:
-
-   ```bash
-   cd dist/eva-ui
-   ```
-
-2. Run the `npm publish` command to publish your library to the npm registry:
-   ```bash
-   npm publish
-   ```
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
+```ts
+import { EvaButtonDirective, EvaCardComponent, EvaToastService } from '@isawreirecently/eva-ui';
 ```
 
-## Running end-to-end tests
+## Темы
 
-For end-to-end (e2e) testing, run:
+Встроенные: `original` (по умолчанию), `modern`, `mono` — переключаются через `EvaThemeService.setTheme()`.
+Свою тему достаточно собрать из одного цвета — остальные токены (`--eu-*`) выводятся от него:
 
-```bash
-ng e2e
+```ts
+import { createEvaTheme, provideEvaTheme } from '@isawreirecently/eva-ui';
+
+const brand = createEvaTheme({ id: 'brand', accent: '#00c8ff' }); // base: 'original' | 'modern' | 'mono'
+
+// app.config.ts
+provideEvaTheme({ default: brand, presets: [brand] });
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Готовый пример пресета — `EVA_PRESET_CRIMSON`.
 
-## Additional Resources
+## Ссылки
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- Репозиторий, демо и документация: https://github.com/isawyourei/eva-ui
+- Список изменений: [CHANGELOG](https://github.com/isawyourei/eva-ui/blob/master/CHANGELOG.md)
+
+## Лицензия
+
+MIT (см. `LICENSE`). Порт основан на [Evangelion UI](https://www.ff.bio/ui/evangelion), также распространяемом под MIT.
+Шрифты (SIL OFL), атрибуция и оговорки про торговые марки — в `NOTICE.md`.
+Проект не связан с автором оригинала и правообладателями «Evangelion».

@@ -1,12 +1,14 @@
 name: publish
-# Публикация пакета в GitHub Packages по тегу vX.Y.Z
+# Публикация пакета в npm по тегу vX.Y.Z через trusted publishing (OIDC, токены не нужны).
+# Требуется один раз настроить Trusted Publisher у пакета на npmjs.com:
+# репозиторий isawyourei/eva-ui, workflow publish.yml. Первая версия публикуется вручную.
 on:
   push:
     tags: ['v*']
 
 permissions:
   contents: read
-  packages: write
+  id-token: write
 
 jobs:
   publish:
@@ -17,8 +19,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          registry-url: https://npm.pkg.github.com
-          scope: '@isawyourei'
+          registry-url: https://registry.npmjs.org
+      # trusted publishing требует npm >= 11.5.1
+      - run: npm i -g npm@latest
       - run: npm ci
       - run: npx ng test eva-ui --watch=false
       - run: npx ng build eva-ui
@@ -27,6 +30,4 @@ jobs:
         run: npm pkg set version="${GITHUB_REF_NAME#v}"
       - name: publish
         working-directory: dist/eva-ui
-        run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm publish --access public --provenance

@@ -26,7 +26,7 @@ import {
   type EvaLevelBarsColumn,
   type EvaSegment,
   type SystemMapAlert,
-} from '@isawyourei/eva-ui';
+} from '@isawreirecently/eva-ui';
 
 /** Режимы тревоги панели: один сегмент управляет коннекторами, System Map, блоком синхронизации и полем. */
 const ALERTS: readonly EvaSegment[] = [

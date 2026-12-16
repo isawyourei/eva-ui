@@ -20,7 +20,7 @@ export const OVERLAY_DOCS: readonly ComponentDoc[] = [
     (cancelled)="open.set(false)"
   />
 }`,
-    usage: `import { EvaAlertDialogComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaAlertDialogComponent } from '@isawreirecently/eva-ui';
 
 @Component({
   imports: [EvaAlertDialogComponent],
@@ -57,7 +57,7 @@ export class Example {
     code: `<div style="position: relative; height: 240px">
   <eva-alert-flash variant="danger" [open]="open()" [contained]="true" align="center" tag="TEST" />
 </div>`,
-    usage: `import { EvaAlertFlashComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaAlertFlashComponent } from '@isawreirecently/eva-ui';
 
 @Component({
   imports: [EvaAlertFlashComponent],
@@ -107,7 +107,7 @@ export class Example {
     </ng-container>
   </eva-dialog>
 }`,
-    usage: `import { EvaDialogComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaDialogComponent } from '@isawreirecently/eva-ui';
 
 @Component({
   imports: [EvaDialogComponent],
@@ -145,7 +145,7 @@ export class Example {
     code: `<eva-emergency-hex tone="red" word="ALERT" [size]="150" />
 <eva-emergency-hex tone="amber" word="ALERT" [size]="150" />
 <eva-emergency-hex tone="grey" word="ALERT" [size]="150" />`,
-    usage: `import { EvaEmergencyHexComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaEmergencyHexComponent } from '@isawreirecently/eva-ui';
 
 @Component({
   imports: [EvaEmergencyHexComponent],
@@ -183,7 +183,7 @@ export class Example {}`,
   label="EMERGENCY" message="Synchronization lost on three channels." code="E-204"
   from="center"
 />`,
-    usage: `import { EvaEmergencyComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaEmergencyComponent } from '@isawreirecently/eva-ui';
 
 @Component({
   imports: [EvaEmergencyComponent],
@@ -227,7 +227,7 @@ export class Example {
   <p class="eu-pop-title">Channel L3</p>
   <p class="eu-pop-desc">Offset +21° from the reference phase.</p>
 </ng-template>`,
-    usage: `import { EvaPopoverDirective } from '@isawyourei/eva-ui';
+    usage: `import { EvaPopoverDirective } from '@isawreirecently/eva-ui';
 
 @Component({
   imports: [EvaPopoverDirective],
@@ -262,7 +262,7 @@ this.toasts.show('Fault', { variant: 'emergency', durationMs: 0 });`,
 <eva-toast-outlet />
 
 // anywhere
-import { EvaToastService } from '@isawyourei/eva-ui';
+import { EvaToastService } from '@isawreirecently/eva-ui';
 
 private readonly toasts = inject(EvaToastService);
 this.toasts.show('Saved');`,
@@ -289,7 +289,7 @@ this.toasts.show('Saved');`,
     keywords: 'hint title hover help',
     code: `<button evaButton evaTooltip="Tooltip above">Above</button>
 <button evaButton evaTooltip="Tooltip below" position="below">Below</button>`,
-    usage: `import { EvaTooltipDirective } from '@isawyourei/eva-ui';
+    usage: `import { EvaTooltipDirective } from '@isawreirecently/eva-ui';
 
 @Component({
   imports: [EvaTooltipDirective],

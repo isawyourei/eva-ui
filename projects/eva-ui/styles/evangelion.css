@@ -483,13 +483,16 @@ body:has(.eva-root) ::selection {
 .eu-ctrl-val { min-width: 40px; text-align: right; font: 400 12px/1 var(--eva-mono), monospace; color: var(--eu-ink); font-variant-numeric: tabular-nums; }
 
 /* 12 · Input & Textarea */
-.eu-field { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.eu-field { display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: 0; box-sizing: border-box; }
 .eu-field-label { font: 700 12px/1 var(--eva-telop), sans-serif; letter-spacing: 0.08em; color: var(--eu-accent); text-transform: uppercase; }
-.eu-input-group { display: flex; align-items: stretch; border: 1.5px solid var(--eu-border); background: var(--eu-bg); }
+.eu-input-group { display: flex; align-items: stretch; box-sizing: border-box; min-width: 0; border: 1.5px solid var(--eu-border); background: var(--eu-bg); }
 .eu-input-group .eu-input { border: 0; }
 .eu-input,
 .eu-textarea {
+  box-sizing: border-box;
+  display: block;
   width: 100%;
+  max-width: 100%;
   padding: 8px 10px;
   border: 1.5px solid var(--eu-border);
   background: var(--eu-bg);

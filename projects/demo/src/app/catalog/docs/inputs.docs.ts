@@ -16,7 +16,7 @@ export const INPUTS_DOCS: readonly ComponentDoc[] = [
 <button evaButton type="button" variant="nominal">Nominal</button>
 <button evaButton type="button" variant="emergency">Abort</button>
 <button evaButton type="button" variant="monolith">Monolith</button>`,
-    usage: `import { EvaButtonDirective } from '@isawyourei/eva-ui';
+    usage: `import { EvaButtonDirective } from '@isawreirecently/eva-ui';
 
 @Component({
   imports: [EvaButtonDirective],
@@ -49,7 +49,7 @@ export class Example {}`,
     code: `<eva-checkbox [(ngModel)]="agree">I accept the protocol</eva-checkbox>
 <eva-checkbox [(ngModel)]="logging">Keep the flight log</eva-checkbox>`,
     usage: `import { FormsModule } from '@angular/forms';
-import { EvaCheckboxComponent } from '@isawyourei/eva-ui';
+import { EvaCheckboxComponent } from '@isawreirecently/eva-ui';
 
 @Component({
   imports: [FormsModule, EvaCheckboxComponent],
@@ -84,7 +84,7 @@ export class Example {
 </eva-field>
 
 <textarea evaInput [(ngModel)]="note"></textarea>`,
-    usage: `import { EvaFieldComponent, EvaInputDirective } from '@isawyourei/eva-ui';
+    usage: `import { EvaFieldComponent, EvaInputDirective } from '@isawreirecently/eva-ui';
 
 @Component({
   imports: [FormsModule, EvaFieldComponent, EvaInputDirective],
@@ -116,7 +116,7 @@ export class Example {}`,
   <eva-radio value="manual">Manual</eva-radio>
   <eva-radio value="standby">Standby</eva-radio>
 </eva-radio-group>`,
-    usage: `import { EvaRadioComponent, EvaRadioGroupComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaRadioComponent, EvaRadioGroupComponent } from '@isawreirecently/eva-ui';
 
 @Component({
   imports: [FormsModule, EvaRadioGroupComponent, EvaRadioComponent],
@@ -148,7 +148,7 @@ export class Example {
     preview: 'segmented-control',
     keywords: 'segment switch tabs choice one of',
     code: `<eva-segmented [options]="segments" [(ngModel)]="view" ariaLabel="View" />`,
-    usage: `import { EvaSegmentedComponent, type EvaSegment } from '@isawyourei/eva-ui';
+    usage: `import { EvaSegmentedComponent, type EvaSegment } from '@isawreirecently/eva-ui';
 
 readonly segments: EvaSegment[] = [
   { value: 'map', label: 'Map' },
@@ -173,7 +173,7 @@ readonly segments: EvaSegment[] = [
     keywords: 'dropdown combobox multi search options',
     code: `<eva-select [options]="pilots" [(ngModel)]="pilot" placeholder="Pilot" clearLabel="— nobody —" />
 <eva-multi-select [options]="pilots" [(ngModel)]="squad" placeholder="Squad" [max]="3" searchPlaceholder="Search" />`,
-    usage: `import { EvaSelectComponent, type EvaOption } from '@isawyourei/eva-ui';
+    usage: `import { EvaSelectComponent, type EvaOption } from '@isawreirecently/eva-ui';
 
 readonly pilots: EvaOption[] = [
   { id: 'rei', label: 'Rei Ayanami' },
@@ -215,7 +215,7 @@ readonly pilots: EvaOption[] = [
     preview: 'slider',
     keywords: 'range number drag value',
     code: `<eva-slider ariaLabel="Gain" [min]="0" [max]="100" [step]="5" [(ngModel)]="gain" />`,
-    usage: `import { EvaSliderComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaSliderComponent } from '@isawreirecently/eva-ui';
 
 @Component({
   imports: [FormsModule, EvaSliderComponent],
@@ -244,7 +244,7 @@ export class Example {
     preview: 'switch',
     keywords: 'toggle on off boolean power',
     code: `<eva-switch ariaLabel="Power" [(ngModel)]="power" />`,
-    usage: `import { EvaSwitchComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaSwitchComponent } from '@isawreirecently/eva-ui';
 
 @Component({
   imports: [FormsModule, EvaSwitchComponent],
@@ -270,7 +270,7 @@ export class Example {
     preview: 'toggle-group',
     keywords: 'pressed buttons multiple layers',
     code: `<eva-toggle-group [options]="layers" multiple [(ngModel)]="active" ariaLabel="Layers" />`,
-    usage: `import { EvaToggleGroupComponent, type EvaToggleOption } from '@isawyourei/eva-ui';
+    usage: `import { EvaToggleGroupComponent, type EvaToggleOption } from '@isawreirecently/eva-ui';
 
 readonly layers: EvaToggleOption[] = [
   { value: 'grid', label: 'Grid' },

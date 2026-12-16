@@ -3,6 +3,10 @@
    painted from --wf-* tokens; the canvas colours (--wf-bg, --wf-main-1 ...) are
    read by the component and fall back to the theme's skin, so they are not set here. */
 
+.eu-wf,
+.eu-wf * {
+  box-sizing: border-box;
+}
 .eu-wf {
   --wf-card: var(--eu-bg);
   --wf-border: color-mix(in srgb, var(--eu-accent) 50%, transparent);

@@ -34,7 +34,7 @@ import { PagerComponent } from '../site/pager.component';
         <h2 class="cp-h2" id="installation">Installation</h2>
         <app-install-snippet />
         <p class="cp-note">
-          Add the shared styles once (<code>@isawyourei/eva-ui/styles/eva-ui.css</code>) and wrap the app in
+          Add the shared styles once (<code>@isawreirecently/eva-ui/styles/eva-ui.css</code>) and wrap the app in
           <code>eva-shell</code> — see <a href="#/docs/installation">Installation</a>. Then import:
           <code>{{ d.symbols.join(', ') }}</code>.
         </p>

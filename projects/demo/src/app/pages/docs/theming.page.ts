@@ -19,7 +19,7 @@ import {
   type EvaTheme,
   type EvaThemePreset,
   type EvaTokens,
-} from '@isawyourei/eva-ui';
+} from '@isawreirecently/eva-ui';
 import { CodeBlockComponent } from '../../shared/code-block.component';
 import { PageTitleComponent } from '../../shared/page-title.component';
 import { PagerComponent } from '../../site/pager.component';
@@ -298,7 +298,7 @@ export class ThemingPageComponent {
     const lines = [`  id: 'brand'`, `  label: 'Brand'`, `  accent: '${this.accent()}'`];
     if (this.customBg()) lines.push(`  bg: '${this.bg()}'`);
     if (this.base() !== 'original') lines.push(`  base: '${this.base()}'`);
-    return `import { createEvaTheme, provideEvaTheme } from '@isawyourei/eva-ui';\n\nconst brand = createEvaTheme({\n${lines.join(',\n')},\n});\n\n// app.config.ts\nprovideEvaTheme({ default: brand, presets: [brand] });\n// or at runtime: inject(EvaThemeService).setPreset(brand);`;
+    return `import { createEvaTheme, provideEvaTheme } from '@isawreirecently/eva-ui';\n\nconst brand = createEvaTheme({\n${lines.join(',\n')},\n});\n\n// app.config.ts\nprovideEvaTheme({ default: brand, presets: [brand] });\n// or at runtime: inject(EvaThemeService).setPreset(brand);`;
   });
 
   protected readonly switchCode = `const themes = inject(EvaThemeService);
@@ -337,7 +337,7 @@ post.setEnabled(false);   // stored in localStorage['eva-ui:post']`;
   <div evaOverlayTheme class="my-panel">…</div>   <!-- tokens, fonts, data-fui -->
 </ng-template>`;
 
-  protected readonly tokensTsCode = `import { parseEvaColor, readEvaTokens } from '@isawyourei/eva-ui';
+  protected readonly tokensTsCode = `import { parseEvaColor, readEvaTokens } from '@isawreirecently/eva-ui';
 
 const tokens = readEvaTokens(shellElement);   // { accent: [r, g, b, a], alert, … }
 ctx.fillStyle = \`rgba(\${tokens.accent.join(', ')})\`;

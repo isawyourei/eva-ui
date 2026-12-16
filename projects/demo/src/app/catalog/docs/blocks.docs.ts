@@ -10,13 +10,13 @@ export const BLOCK_DOCS: readonly ComponentDoc[] = [
     preview: 'sync-block',
     keywords: 'sync block locked drifting lost scenario plates spread model dashboard',
     code: `<eva-sync-block alert="standby" source="SOURCE : LCL-2" meta="NERV HQ · BRIDGE" />`,
-    usage: `import { EvaSyncBlockComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaSyncBlockComponent } from '@isawreirecently/eva-ui';
 
 // 1. self-contained: the block creates its own model from an alert preset
 <eva-sync-block alert="contact" />
 
 // 2. driven from outside: pass a shared model
-import { createEvaSyncModel, evaSyncPreset } from '@isawyourei/eva-ui';
+import { createEvaSyncModel, evaSyncPreset } from '@isawreirecently/eva-ui';
 
 const preset = evaSyncPreset('standby');
 readonly model = createEvaSyncModel(

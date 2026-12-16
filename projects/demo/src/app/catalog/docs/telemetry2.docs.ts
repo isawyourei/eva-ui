@@ -17,7 +17,7 @@ export const TELEMETRY_DOCS_B: readonly ComponentDoc[] = [
     preview: 'phase-plot',
     keywords: 'sync phase offset convergence model channels',
     code: `<eva-phase-plot [model]="model" [channels]="model.channels" [threshold]="model.threshold" [range]="model.range" />`,
-    usage: `import { createEvaSyncModel, evaSyncPreset, EvaPhasePlotComponent } from '@isawyourei/eva-ui';
+    usage: `import { createEvaSyncModel, evaSyncPreset, EvaPhasePlotComponent } from '@isawreirecently/eva-ui';
 
 // the constructor of a component (an injection context is required)
 const preset = evaSyncPreset('standby');
@@ -75,7 +75,7 @@ model.setScenario('drifting');   // 'locked' | 'drifting' | 'lost'`,
     preview: 'scope',
     keywords: 'oscilloscope reference signal alarm sync',
     code: `<eva-scope [model]="model" [channels]="model.channels" />`,
-    usage: `import { EvaScopeComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaScopeComponent } from '@isawreirecently/eva-ui';
 
 <eva-scope [model]="model" [channels]="model.channels" alarm="OUT OF PHASE" />`,
     examples: [
@@ -114,7 +114,7 @@ model.setScenario('drifting');   // 'locked' | 'drifting' | 'lost'`,
     preview: 'offset-strips',
     keywords: 'history strips offset lock drift tags sync',
     code: `<eva-offset-strips [model]="model" [channels]="model.channels" [threshold]="model.threshold" [range]="model.range" />`,
-    usage: `import { EvaOffsetStripsComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaOffsetStripsComponent } from '@isawreirecently/eva-ui';
 
 <eva-offset-strips [model]="model" [channels]="model.channels" [history]="12" />`,
     examples: [
@@ -158,7 +158,7 @@ model.setScenario('drifting');   // 'locked' | 'drifting' | 'lost'`,
   [nodes]="data.nodes" [links]="data.links ?? []" [groups]="data.groups" [center]="data.center" [plate]="data.plate"
   label="System map" [(selected)]="selected" (nodeSelect)="onPick($event)"
 />`,
-    usage: `import { systemMapTriad, EvaSystemMapComponent } from '@isawyourei/eva-ui';
+    usage: `import { systemMapTriad, EvaSystemMapComponent } from '@isawreirecently/eva-ui';
 
 readonly data = systemMapTriad('contact');   // 'standby' | 'contact' | 'critical' | 'berserk'
 readonly selected = signal<string | null>(null);`,
@@ -199,7 +199,7 @@ readonly selected = signal<string | null>(null);`,
     <tr><td>LINK 01</td><td class="eu-td-mono">+6.2°</td><td><eva-badge variant="mint">LOCK</eva-badge></td></tr>
   </tbody>
 </eva-table>`,
-    usage: `import { EvaTableComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaTableComponent } from '@isawreirecently/eva-ui';
 
 // numbers: add class "eu-td-mono" to the cell
 <eva-table><thead>…</thead><tbody>…</tbody></eva-table>`,
@@ -220,7 +220,7 @@ readonly selected = signal<string | null>(null);`,
     preview: 'topo-map',
     keywords: 'terrain 3d three webgl geo dem heightmap contours markers fullscreen',
     code: `<eva-topo-map [surface]="surface" renderer="3d" [height]="420" heading="TOPO" [autoRotate]="true" />`,
-    usage: `import { EvaTopoMapComponent, type TopoSurface } from '@isawyourei/eva-ui';
+    usage: `import { EvaTopoMapComponent, type TopoSurface } from '@isawreirecently/eva-ui';
 
 readonly surface: TopoSurface = {
   type: 'custom',

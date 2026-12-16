@@ -8,7 +8,7 @@ import {
   EvaThemeService,
   type EvaOption,
   type EvaSegment,
-} from '@isawyourei/eva-ui';
+} from '@isawreirecently/eva-ui';
 import { PageTitleComponent } from '../shared/page-title.component';
 
 /** Семейство шрифта для выбора: id, подпись и CSS-значение (через токен библиотеки). */

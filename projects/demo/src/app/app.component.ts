@@ -1,6 +1,6 @@
 import { NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, effect, inject, signal, type Type } from '@angular/core';
-import { EvaShellComponent, EvaToastOutletComponent } from '@isawyourei/eva-ui';
+import { EvaShellComponent, EvaToastOutletComponent } from '@isawreirecently/eva-ui';
 import { HeaderComponent } from './site/header.component';
 import { SearchDialogComponent } from './site/search-dialog.component';
 import { SidebarComponent } from './site/sidebar.component';

@@ -17,7 +17,7 @@ import {
   type EvaOption,
   type EvaSegment,
   type EvaToggleOption,
-} from '@isawyourei/eva-ui';
+} from '@isawreirecently/eva-ui';
 
 const PILOTS: readonly EvaOption[] = [
   { id: 'rei', label: 'Rei Ayanami' },
@@ -103,7 +103,7 @@ export class PvCheckboxComponent {
       </eva-field>
     </div>
   `,
-  styles: `.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); align-items: start; }`,
+  styles: `.grid { display: flex; flex-direction: column; gap: 16px; max-width: 420px; }`,
 })
 export class PvInputComponent {
   protected readonly callsign = signal('Rei');

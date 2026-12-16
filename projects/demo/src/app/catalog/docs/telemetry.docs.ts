@@ -31,7 +31,7 @@ export const TELEMETRY_DOCS_A: readonly ComponentDoc[] = [
     keywords: 'chart graph series stacked expanded step',
     code: `<eva-area-chart [data]="data" xKey="t" [series]="series" title="Load" titleJp="負荷"
                 description="Two series over 12 hours" axes legend [height]="240" />`,
-    usage: `import { EvaAreaChartComponent, type AreaDatum, type AreaSeries } from '@isawyourei/eva-ui';
+    usage: `import { EvaAreaChartComponent, type AreaDatum, type AreaSeries } from '@isawreirecently/eva-ui';
 
 readonly data: AreaDatum[] = [{ t: '00', a: 22, b: 12 }, { t: '02', a: 31, b: 18 } /* … */];
 readonly series: AreaSeries[] = [{ key: 'a', label: 'CORE A' }, { key: 'b', label: 'CORE B', tone: 'blue' }];
@@ -65,7 +65,7 @@ readonly series: AreaSeries[] = [{ key: 'a', label: 'CORE A' }, { key: 'b', labe
     preview: 'bar-chart',
     keywords: 'chart columns histogram threshold spike',
     code: `<eva-bar-chart [data]="data" xKey="t" [series]="series" title="Spikes" axes [height]="240" />`,
-    usage: `import { EvaBarChartComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaBarChartComponent } from '@isawreirecently/eva-ui';
 
 <eva-bar-chart [data]="data" xKey="t" [series]="series" [warn]="60" [alert]="85" axes />`,
     examples: [
@@ -99,7 +99,7 @@ readonly series: AreaSeries[] = [{ key: 'a', label: 'CORE A' }, { key: 'b', labe
     preview: 'line-chart',
     keywords: 'chart graph limit alarm dots step',
     code: `<eva-line-chart [data]="data" xKey="t" [series]="series" title="Temperature" legend [height]="260" />`,
-    usage: `import { EvaLineChartComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaLineChartComponent } from '@isawreirecently/eva-ui';
 
 <eva-line-chart [data]="data" xKey="t" [series]="series" [limit]="80" [max]="100" />`,
     examples: [
@@ -133,7 +133,7 @@ readonly series: AreaSeries[] = [{ key: 'a', label: 'CORE A' }, { key: 'b', labe
     code: `<eva-hex-field title="FIELD ACTIVE" />
 <eva-hex-field mode="breach" title="FIELD BREACHED" [alarm]="{ word: 'BREACH' }" />
 <eva-hex-field mode="spread" [spreadLoop]="true" [spreadDuration]="6" />`,
-    usage: `import { EvaHexFieldComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaHexFieldComponent } from '@isawreirecently/eva-ui';
 
 <eva-hex-field title="FIELD ACTIVE" mode="spread" [spreadProgress]="progress()" />`,
     examples: [
@@ -175,7 +175,7 @@ readonly series: AreaSeries[] = [{ key: 'a', label: 'CORE A' }, { key: 'b', labe
     preview: 'connectors',
     keywords: 'wall coupling cable nerve plug alert level',
     code: `<eva-connectors [defaultValue]="initial" />`,
-    usage: `import { connectorsPreset, evaConnectorsAutoplay, EvaConnectorsComponent } from '@isawyourei/eva-ui';
+    usage: `import { connectorsPreset, evaConnectorsAutoplay, EvaConnectorsComponent } from '@isawreirecently/eva-ui';
 
 readonly manual = signal(connectorsPreset('standby'));   // 'standby' | 'contact' | 'critical' | 'berserk'
 readonly played = evaConnectorsAutoplay(signal(connectorsPreset('standby')), inject(DestroyRef));
@@ -229,7 +229,7 @@ readonly played = evaConnectorsAutoplay(signal(connectorsPreset('standby')), inj
     code: `<div class="eu-countdown-chassis" data-power="internal">
   <eva-countdown mins="4" secs="54" centis="08" />
 </div>`,
-    usage: `import { EvaCountdownComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaCountdownComponent } from '@isawreirecently/eva-ui';
 
 // the component only draws the digits: tick the three strings yourself
 <div class="eu-countdown-chassis" data-power="internal">
@@ -260,7 +260,7 @@ readonly played = evaConnectorsAutoplay(signal(connectorsPreset('standby')), inj
     keywords: 'graph nodes stack listing intrusion breach drag',
     code: `<eva-flow [graph]="graph" [breached]="intrusion.breached()" [height]="420" />
 <button (click)="intrusion.start()">Start intrusion</button>`,
-    usage: `import { evaFlowIntrusion, EvaFlowComponent, type EvaFlowGraph } from '@isawyourei/eva-ui';
+    usage: `import { evaFlowIntrusion, EvaFlowComponent, type EvaFlowGraph } from '@isawreirecently/eva-ui';
 
 readonly graph: EvaFlowGraph = {
   nodes: [
@@ -313,7 +313,7 @@ readonly intrusion = evaFlowIntrusion(signal(this.graph), { origin: 'ioq', seed:
     preview: 'waveform-readout',
     keywords: 'oscilloscope signal phase canvas readout',
     code: `<eva-waveform title="WAVEFORM" subtitle="DUAL PHASE" [phase]="phase()" [readout]="true" [legend]="true" [height]="220" />`,
-    usage: `import { EvaWaveformComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaWaveformComponent } from '@isawreirecently/eva-ui';
 
 <eva-waveform title="Phase" [phase]="8" [tolerance]="22" [readout]="true" />`,
     examples: [
@@ -356,7 +356,7 @@ readonly intrusion = evaFlowIntrusion(signal(this.graph), { origin: 'ioq', seed:
     keywords: 'bar loading percent indeterminate',
     code: `<eva-progress label="Upload" [value]="64" />
 <eva-progress label="Waiting…" />`,
-    usage: `import { EvaProgressComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaProgressComponent } from '@isawreirecently/eva-ui';
 
 <eva-progress label="Upload" [value]="progress()" tone="red" size="sm" />`,
     examples: [
@@ -384,7 +384,7 @@ readonly intrusion = evaFlowIntrusion(signal(this.graph), { origin: 'ioq', seed:
     preview: 'meter',
     keywords: 'gauge value level segments ticks',
     code: `<eva-meter label="Load" [value]="64" [low]="30" [high]="70" [optimum]="90" showValue />`,
-    usage: `import { EvaMeterComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaMeterComponent } from '@isawreirecently/eva-ui';
 
 <eva-meter label="Pressure" [value]="64" [max]="120" [ticks]="12" [formatValue]="fmt" showValue />`,
     examples: [
@@ -424,7 +424,7 @@ readonly intrusion = evaFlowIntrusion(signal(this.graph), { origin: 'ioq', seed:
     preview: 'level-bars-full',
     keywords: 'columns segments equalizer threshold gauge',
     code: `<eva-level-bars [columns]="levels" [segments]="10" [threshold]="70" thresholdLabel="LIMIT" label="Channel levels" box />`,
-    usage: `import { EvaLevelBarsComponent, type EvaLevelBarsColumn } from '@isawyourei/eva-ui';
+    usage: `import { EvaLevelBarsComponent, type EvaLevelBarsColumn } from '@isawreirecently/eva-ui';
 
 readonly levels: EvaLevelBarsColumn[] = [
   { key: 'a', label: 'A', value: 82 },

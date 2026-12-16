@@ -1,5 +1,5 @@
 {
-  "name": "@isawyourei/eva-ui",
+  "name": "@isawreirecently/eva-ui",
   "version": "0.1.0",
   "description": "Angular-библиотека компонентов в стиле Evangelion UI",
   "license": "MIT",
@@ -7,9 +7,27 @@
     "type": "git",
     "url": "git+https://github.com/isawyourei/eva-ui.git"
   },
+  "homepage": "https://github.com/isawyourei/eva-ui#readme",
+  "bugs": {
+    "url": "https://github.com/isawyourei/eva-ui/issues"
+  },
+  "author": "isawyourei (https://github.com/isawyourei)",
+  "keywords": [
+    "angular",
+    "ui",
+    "components",
+    "evangelion",
+    "eva",
+    "design-system",
+    "signals",
+    "standalone",
+    "canvas",
+    "webgpu"
+  ],
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com",
-    "access": "restricted"
+    "registry": "https://registry.npmjs.org",
+    "access": "public",
+    "provenance": true
   },
   "peerDependencies": {
     "@angular/common": "^22.3.0",

@@ -14,7 +14,7 @@ export const DISPLAY_DOCS: readonly ComponentDoc[] = [
   <eva-accordion-item value="sync" heading="Synchronization" num="02" jp="同期">…</eva-accordion-item>
   <eva-accordion-item value="cooling" heading="Cooling" num="03" jp="冷却">…</eva-accordion-item>
 </eva-accordion>`,
-    usage: `import { EvaAccordionComponent, EvaAccordionItemComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaAccordionComponent, EvaAccordionItemComponent } from '@isawreirecently/eva-ui';
 
 @Component({
   imports: [EvaAccordionComponent, EvaAccordionItemComponent],
@@ -56,7 +56,7 @@ export class Example {
     code: `<eva-alert variant="nominal" heading="All systems nominal" label="正常">Synchronization is stable.</eva-alert>
 <eva-alert variant="warning" heading="Attention" label="警告">Offset has passed half of the tolerance.</eva-alert>
 <eva-alert variant="emergency" heading="Emergency" label="非常">Synchronization lost on three channels.</eva-alert>`,
-    usage: `import { EvaAlertComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaAlertComponent } from '@isawreirecently/eva-ui';
 
 @Component({
   imports: [EvaAlertComponent],
@@ -96,7 +96,7 @@ export class Example {}`,
 <eva-badge variant="emergency">emergency</eva-badge>
 <eva-badge variant="red-plate">red-plate</eva-badge>
 <eva-badge variant="monolith">monolith</eva-badge>`,
-    usage: `import { EvaBadgeComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaBadgeComponent } from '@isawreirecently/eva-ui';
 
 @Component({
   imports: [EvaBadgeComponent],
@@ -125,7 +125,7 @@ export class Example {}`,
     code: `<eva-card variant="episode" kicker="第 3 話" kanji="使徒 襲来" subtitle="ANGEL ATTACK" />
 <eva-card variant="monolith" top="SOUND ONLY" number="01" label="MONOLITH" />
 <eva-card variant="chamber" code="MAGI-01" name="MELCHIOR" verdict="APPROVED" vote="approved" />`,
-    usage: `import { EvaCardComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaCardComponent } from '@isawreirecently/eva-ui';
 
 @Component({
   imports: [EvaCardComponent],
@@ -181,7 +181,7 @@ export class Example {}`,
     code: `<eva-collapsible heading="Classified data" jp="機密開示" [(open)]="open" openLabel="Reveal" closeLabel="Hide">
   The hidden content of the block.
 </eva-collapsible>`,
-    usage: `import { EvaCollapsibleComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaCollapsibleComponent } from '@isawreirecently/eva-ui';
 
 @Component({
   imports: [EvaCollapsibleComponent],
@@ -211,7 +211,7 @@ export class Example {
     keywords: 'kpi metric number value readout',
     code: `<eva-stat-tile label="Sync ratio" labelJp="同期率" [value]="'87.4'" unit="%" caption="+0.6 over 24 h" tone="ok" />
 <eva-stat-tile label="Core temp" labelJp="炉心" [value]="'412'" unit="°C" caption="limit 450" tone="warn" />`,
-    usage: `import { EvaStatTileComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaStatTileComponent } from '@isawreirecently/eva-ui';
 
 @Component({
   imports: [EvaStatTileComponent],
@@ -247,7 +247,7 @@ export class Example {}`,
 <eva-status-plate tone="ok" />
 <eva-status-plate tone="warn" />
 <eva-status-plate tone="alert" />`,
-    usage: `import { EvaStatusPlateComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaStatusPlateComponent } from '@isawreirecently/eva-ui';
 
 @Component({
   imports: [EvaStatusPlateComponent],
@@ -281,7 +281,7 @@ export class Example {}`,
   <eva-tab value="log" label="Log">12:04 — switched to standby.</eva-tab>
   <eva-tab value="off" label="Offline" [disabled]="true">—</eva-tab>
 </eva-tabs>`,
-    usage: `import { EvaTabComponent, EvaTabsComponent } from '@isawyourei/eva-ui';
+    usage: `import { EvaTabComponent, EvaTabsComponent } from '@isawreirecently/eva-ui';
 
 @Component({
   imports: [EvaTabsComponent, EvaTabComponent],

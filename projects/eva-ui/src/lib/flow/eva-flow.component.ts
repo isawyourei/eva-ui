@@ -360,12 +360,14 @@ const NARROW_QUERY = '(max-width: 600px)';
 
       @if (showControls()) {
         <div class="react-flow__controls eu-flow-controls" style="position: absolute; top: 0; right: 0">
-          <button type="button" class="react-flow__controls-button" aria-label="Zoom in" (click)="zoomBy(1.2)">+</button>
+          <button type="button" class="react-flow__controls-button" aria-label="Zoom in" (click)="zoomBy(1.2)">
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10" /></svg>
+          </button>
           <button type="button" class="react-flow__controls-button" aria-label="Zoom out" (click)="zoomBy(1 / 1.2)">
-            −
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10" /></svg>
           </button>
           <button type="button" class="react-flow__controls-button" aria-label="Fit view" (click)="fit()">
-            ⛶
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 4.5V1h3.5M7.5 1H11v3.5M11 7.5V11H7.5M4.5 11H1V7.5" /></svg>
           </button>
         </div>
       }

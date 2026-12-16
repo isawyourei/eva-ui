@@ -1,26 +1,21 @@
-# @isawyourei/eva-ui
+# @isawreirecently/eva-ui
 
 Angular-библиотека компонентов в стиле [Evangelion UI](https://www.ff.bio/ui/evangelion) (MIT).
 Standalone-компоненты, signals, OnPush; формы — через `ControlValueAccessor`.
 
 ## Установка
 
-Пакет лежит в GitHub Packages (приватный). В проекте-потребителе:
+```
+npm i @isawreirecently/eva-ui @angular/cdk
+```
 
-1. `.npmrc` рядом с `package.json`:
-   ```
-   @isawyourei:registry=https://npm.pkg.github.com
-   //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-   ```
-2. Токен (classic PAT со scope `read:packages`) в переменной окружения `NODE_AUTH_TOKEN`
-   (в GitHub Actions для репозиториев той же учётной записи подойдёт `secrets.GITHUB_TOKEN` при доступе пакета к репозиторию).
-3. `npm i @isawyourei/eva-ui @angular/cdk`
+Нужен Angular 22+. Для 3D-режима TopoMap дополнительно `npm i three` (необязательная peer-зависимость, грузится лениво).
 
 ## Подключение
 
 `angular.json` → `styles`:
 ```json
-"node_modules/@isawyourei/eva-ui/styles/eva-ui.css"
+"node_modules/@isawreirecently/eva-ui/styles/eva-ui.css"
 ```
 Обёртка приложения (раздаёт токены темы):
 ```html
@@ -28,7 +23,7 @@ Standalone-компоненты, signals, OnPush; формы — через `Con
 <eva-toast-outlet />
 ```
 ```ts
-import { EvaButtonDirective, EvaCardComponent, EvaToastService } from '@isawyourei/eva-ui';
+import { EvaButtonDirective, EvaCardComponent, EvaToastService } from '@isawreirecently/eva-ui';
 ```
 ## Темы
 
@@ -38,7 +33,7 @@ import { EvaButtonDirective, EvaCardComponent, EvaToastService } from '@isawyour
 Свою тему достаточно собрать из одного цвета — остальные токены (`--eu-*`) выводятся от него:
 
 ```ts
-import { createEvaTheme, provideEvaTheme } from '@isawyourei/eva-ui';
+import { createEvaTheme, provideEvaTheme } from '@isawreirecently/eva-ui';
 
 const brand = createEvaTheme({ id: 'brand', accent: '#00c8ff' }); // base: 'original' | 'modern' | 'mono'
 
@@ -66,8 +61,9 @@ npx ng test eva-ui --watch=false
 
 ## Релиз
 
-Тег `vX.Y.Z` → workflow `publish` собирает, гоняет тесты и публикует пакет в GitHub Packages
-(версия берётся из тега). Для локальной разработки в потребителе можно использовать `npm link` / `file:`.
+Пакет публикуется в npm (`@isawreirecently/eva-ui`, публичный). Тег `vX.Y.Z` → workflow `publish` гоняет тесты, собирает
+библиотеку и публикует `dist/eva-ui` через npm trusted publishing (OIDC, без токенов) с provenance; версия берётся из тега.
+Для локальной разработки в потребителе можно использовать `npm link` / `file:`.
 
 ## Лицензии
 

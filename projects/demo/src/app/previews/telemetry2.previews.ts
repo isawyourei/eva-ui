@@ -26,7 +26,7 @@ import {
   type SystemMapNode,
   type TopoSurface,
   type TopoSurfaceMeta,
-} from '@isawyourei/eva-ui';
+} from '@isawreirecently/eva-ui';
 
 const OUT = `.out { margin: 0; font: 400 12px/1.5 var(--eva-mono), monospace; color: var(--eu-muted); } .out b { color: var(--eu-ink); font-weight: 400; }`;
 const ROW = `.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; } .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }`;

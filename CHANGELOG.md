@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-16
+
 ### Added
 - The full set of Evangelion UI components ported to Angular: shell, forms, overlays, charts, sync panels, System Map, Flow, HexField, Waveform, Connectors, Emergency and more.
 - TopoMap in 3D on `three` (loaded lazily, optional peer dependency) with a 2D fallback; `geo`, `tiles` and `heightmap` surfaces, procedural terrain; fullscreen mode built on `eva-dialog`.
@@ -24,8 +26,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - `eva-waveform` (`readout`) and `eva-alert-flash` (`contained`) now work as a bare attribute (`booleanAttribute`).
 - `eva-alert-flash`: the word and the "caution" plate of the `alert` variant no longer overlap.
 - `eva-flow`: text is no longer selected while dragging nodes.
+- `eva-input` / `eva-textarea` (`evaInput`), `eva-field` and the input group: `box-sizing: border-box`, `max-width: 100%`, `min-width: 0`. Fields no longer overflow their column by the width of the padding and border, and stacked fields no longer overlap.
+- `eva-waveform` with a header, readout or legend: the framed card no longer overflows its container by the width of its padding (`box-sizing: border-box`).
+- `eva-flow` controls: zoom in, zoom out and fit-view are now same-size SVG icons laid out in one row (the text glyphs sat on different baselines).
 
 ### Changed
+- The package is published to npm as `@isawreirecently/eva-ui` (public, with provenance).
 - `EvaTokens` has a new `warn` field (`--eu-warn`). If you build an `EvaTokens` object by hand, add the field.
 - The default theme is `original`. Built-in themes: `original`, `modern`, `mono`.
 - Component and canvas-skin colours come from the `--eu-*` tokens.

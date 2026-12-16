@@ -39,7 +39,7 @@ function installCommand(manager: Manager, packages: string): string {
 })
 export class InstallSnippetComponent {
   /** Пакеты через пробел. */
-  readonly packages = input('@isawyourei/eva-ui @angular/cdk');
+  readonly packages = input('@isawreirecently/eva-ui @angular/cdk');
 
   protected readonly managers = MANAGERS;
   protected readonly manager = signal<Manager>('npm');

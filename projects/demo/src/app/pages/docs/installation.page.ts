@@ -14,7 +14,7 @@ import { PagerComponent } from '../../site/pager.component';
     <div class="prose">
       <h2 id="quick-start">Quick start</h2>
       <p>Angular 22 or newer is required, together with <code>@angular/cdk</code> (used for overlays).</p>
-      <app-install-snippet packages="@isawyourei/eva-ui @angular/cdk" />
+      <app-install-snippet packages="@isawreirecently/eva-ui @angular/cdk" />
       <p>The 3D mode of the Topographic Map needs <code>three</code>. It is an optional peer dependency and is loaded lazily:</p>
       <app-install-snippet packages="three" />
 
@@ -56,13 +56,13 @@ import { PagerComponent } from '../../site/pager.component';
 })
 export class InstallationPageComponent {
   protected readonly stylesCode = `// angular.json -> projects.<app>.architect.build.options.styles
-"styles": ["node_modules/@isawyourei/eva-ui/styles/eva-ui.css"]
+"styles": ["node_modules/@isawreirecently/eva-ui/styles/eva-ui.css"]
 
 /* or from a global stylesheet */
-@import '@isawyourei/eva-ui/styles/eva-ui.css';`;
+@import '@isawreirecently/eva-ui/styles/eva-ui.css';`;
 
   protected readonly shellCode = `import { Component } from '@angular/core';
-import { EvaShellComponent, EvaToastOutletComponent } from '@isawyourei/eva-ui';
+import { EvaShellComponent, EvaToastOutletComponent } from '@isawreirecently/eva-ui';
 
 @Component({
   selector: 'app-root',
@@ -77,14 +77,14 @@ import { EvaShellComponent, EvaToastOutletComponent } from '@isawyourei/eva-ui';
 export class AppComponent {}`;
 
   protected readonly providerCode = `import { bootstrapApplication } from '@angular/platform-browser';
-import { EVA_PRESET_CRIMSON, provideEvaTheme } from '@isawyourei/eva-ui';
+import { EVA_PRESET_CRIMSON, provideEvaTheme } from '@isawreirecently/eva-ui';
 
 bootstrapApplication(AppComponent, {
   providers: [provideEvaTheme({ default: EVA_PRESET_CRIMSON, presets: [EVA_PRESET_CRIMSON] })],
 });`;
 
   protected readonly firstCode = `import { Component } from '@angular/core';
-import { EvaButtonDirective } from '@isawyourei/eva-ui';
+import { EvaButtonDirective } from '@isawreirecently/eva-ui';
 
 @Component({
   selector: 'app-demo',

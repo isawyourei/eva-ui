@@ -4,7 +4,7 @@
   "compileOnSave": false,
   "compilerOptions": {
     "paths": {
-      "@isawyourei/eva-ui": ["./dist/eva-ui"]
+      "@isawreirecently/eva-ui": ["./dist/eva-ui"]
     },
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,

@@ -345,25 +345,39 @@
 /* controls: the page's small square buttons */
 .eu-flow .eu-flow-controls.react-flow__controls {
   z-index: 7;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
   margin: 12px;
   gap: 4px;
   box-shadow: none;
 }
 .eu-flow .eu-flow-controls .react-flow__controls-button {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  flex: none;
   width: 24px;
   height: 24px;
-  padding: 5px;
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+  cursor: pointer;
   border: 1.5px solid var(--eu-flow-mint-line);
   border-radius: 0;
   background: #010302;
   color: var(--eu-flow-mint-ink);
   box-shadow: 0 0 4px var(--eu-flow-mint-glow);
 }
-.eu-flow .eu-flow-controls .react-flow__controls-button + .react-flow__controls-button { margin-top: 4px; }
 .eu-flow .eu-flow-controls .react-flow__controls-button svg {
-  max-width: 11px;
-  max-height: 11px;
-  fill: currentColor;
+  display: block;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: square;
+  pointer-events: none;
 }
 @media (hover: hover) and (pointer: fine) {
   .eu-flow .eu-flow-controls .react-flow__controls-button:hover {

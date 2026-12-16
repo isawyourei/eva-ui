@@ -1,5 +1,5 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideEvaTheme } from '@isawyourei/eva-ui';
+import { provideEvaTheme } from '@isawreirecently/eva-ui';
 import { AppComponent } from './app/app.component';
 import { DEMO_PRESETS } from './app/theme-presets';
 

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { EvaButtonDirective, EvaSfxService, EvaSwitchComponent, type EvaSfxKind } from '@isawyourei/eva-ui';
+import { EvaButtonDirective, EvaSfxService, EvaSwitchComponent, type EvaSfxKind } from '@isawreirecently/eva-ui';
 import { CodeBlockComponent } from '../../shared/code-block.component';
 import { PageTitleComponent } from '../../shared/page-title.component';
 import { PagerComponent } from '../../site/pager.component';
@@ -73,7 +73,7 @@ export class MotionSoundPageComponent {
   transition: border-color 160ms var(--eu-ease-out);
 }`;
 
-  protected readonly sfxCode = `import { EvaSfxService } from '@isawyourei/eva-ui';
+  protected readonly sfxCode = `import { EvaSfxService } from '@isawreirecently/eva-ui';
 
 const sfx = inject(EvaSfxService);
 

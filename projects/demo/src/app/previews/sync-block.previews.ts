@@ -10,7 +10,7 @@ import {
   type EvaSyncAlert,
   type EvaSyncModel,
   type EvaSyncScenario,
-} from '@isawyourei/eva-ui';
+} from '@isawreirecently/eva-ui';
 
 const ROW = `.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; } .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }`;
 const OUT = `.out { font: 400 12px/1.4 var(--eva-mono), monospace; color: var(--eu-muted); } .out b { color: var(--eu-ink); font-weight: 400; }`;

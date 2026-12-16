@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { EvaToastService } from '@isawyourei/eva-ui';
+import { EvaToastService } from '@isawreirecently/eva-ui';
 
 /** Блок кода (текст в `<pre>`) с кнопкой копирования. Цвета — только токены `--eu-*`. */
 @Component({

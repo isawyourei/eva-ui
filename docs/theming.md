@@ -23,7 +23,7 @@ inject(EvaThemeService).setTheme('modern');
 на акценте (тёмный на светлом акценте и наоборот).
 
 ```ts
-import { createEvaTheme, provideEvaTheme } from '@isawyourei/eva-ui';
+import { createEvaTheme, provideEvaTheme } from '@isawreirecently/eva-ui';
 
 const brand = createEvaTheme({
   id: 'brand',

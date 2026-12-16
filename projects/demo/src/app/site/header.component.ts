@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, output, signal } from '@angular/core';
-import { createEvaTheme, EVA_THEMES, EvaPostService, EvaThemeService, type EvaTheme, type EvaThemePreset } from '@isawyourei/eva-ui';
+import { createEvaTheme, EVA_THEMES, EvaPostService, EvaThemeService, type EvaTheme, type EvaThemePreset } from '@isawreirecently/eva-ui';
 import { DEMO_PRESETS } from '../theme-presets';
 import { SearchService } from './search.service';
 import { SiteRouter } from './router.service';

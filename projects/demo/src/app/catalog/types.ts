@@ -33,7 +33,7 @@ export interface ExampleDoc {
 export interface ComponentDoc {
   readonly slug: string;
   readonly description: string;
-  /** Что импортировать из `@isawyourei/eva-ui` (символы для `imports: [...]`). */
+  /** Что импортировать из `@isawreirecently/eva-ui` (символы для `imports: [...]`). */
   readonly symbols: readonly string[];
   /** Основное превью и код вкладки Code. */
   readonly preview: PreviewKey;

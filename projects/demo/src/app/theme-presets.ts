@@ -1,4 +1,4 @@
-import { createEvaTheme, EVA_PRESET_CRIMSON, type EvaThemePreset } from '@isawyourei/eva-ui';
+import { createEvaTheme, EVA_PRESET_CRIMSON, type EvaThemePreset } from '@isawreirecently/eva-ui';
 
 /** Пресеты демо-сайта поверх встроенных тем: готовый Crimson и две темы, собранные из одного цвета. */
 export const DEMO_PRESETS: readonly EvaThemePreset[] = [
