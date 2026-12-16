@@ -4,6 +4,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-16
+
+### Changed
+- No changes to the library code. First release published from CI through npm trusted publishing (OIDC) with provenance; `0.1.0` was published by hand.
+
 ## [0.1.0] - 2026-12-16
 
 ### Added
